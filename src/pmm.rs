@@ -1,7 +1,7 @@
 // gestor de memoria fisica: bitmap de paginas de 4 KiB (1 = ocupada).
 // admite rangos contiguos, que se necesitan para buffers de DMA y el framebuffer.
 // dos zonas: kernel (solo EL1) y usuario (accesible desde EL0), segun el mapa de mmu.rs.
-// por ahora asume 128 MiB de RAM (-m 128M en QEMU); luego se lee del DTB.
+// el extremo superior procede del mapa de ram que valida la mmu.
 
 use crate::mmu::{self, KERNEL_ZONE_END, MAX_RAM, RAM_BASE};
 use core::ptr::{addr_of, addr_of_mut};
@@ -65,22 +65,19 @@ fn align_up(a: usize) -> usize {
 }
 
 pub fn init() {
+    // una sola vez, antes de habilitar interrupciones. el arranque pone a
+    // cero el bitmap en bss y ambas zonas cubren [kfirst, npages).
     unsafe {
-        for p in 0..npages() {
+        let kfirst = page_of(align_up(addr_of!(__stack_top) as usize));
+        for p in 0..kfirst {
             set(p, true);
         }
-        let kfirst = page_of(align_up(addr_of!(__stack_top) as usize));
         let kend = page_of(KERNEL_ZONE_END);
         let ufirst = kend;
         let z = zones();
         z[0] = ZoneState { lo: kfirst, hi: kend, hint: kfirst };
         z[1] = ZoneState { lo: ufirst, hi: npages(), hint: ufirst };
-        for zone in z.iter() {
-            for p in zone.lo..zone.hi {
-                set(p, false);
-            }
-            FREE += zone.hi - zone.lo;
-        }
+        FREE = npages() - kfirst;
     }
 }
 
