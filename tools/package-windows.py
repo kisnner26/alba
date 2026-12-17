@@ -9,6 +9,7 @@ files = {
     "alba-fabrica.img": root / "target/alba-disk.img",
     "iniciar-alba.cmd": root / "tools/windows/iniciar-alba.cmd",
     "restaurar-disco.cmd": root / "tools/windows/restaurar-disco.cmd",
+    "lector.py": root / "tools/windows/lector.py",
     "LEEME.txt": root / "tools/windows/LEEME.txt",
 }
 out = root / "target/alba-v0.1-windows-qemu.zip"

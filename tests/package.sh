@@ -67,7 +67,7 @@ def boot(folder, commands, marker):
 with tempfile.TemporaryDirectory(prefix="alba paquete ") as directory:
     folder = Path(directory)
     with ZipFile("target/alba-v0.1-windows-qemu.zip") as archive:
-        expected = ["LEEME.txt", "alba-fabrica.img", "alba.bin", "iniciar-alba.cmd", "restaurar-disco.cmd"]
+        expected = ["LEEME.txt", "alba-fabrica.img", "alba.bin", "iniciar-alba.cmd", "lector.py", "restaurar-disco.cmd"]
         if sorted(archive.namelist()) != expected or archive.testzip() is not None:
             raise SystemExit("archivos incorrectos o dañados en el zip")
         for name in ("iniciar-alba.cmd", "restaurar-disco.cmd", "LEEME.txt"):
@@ -75,6 +75,7 @@ with tempfile.TemporaryDirectory(prefix="alba paquete ") as directory:
             if b"\r\n" not in data or re.search(rb"(?<!\r)\n|\r(?!\n)", data):
                 raise SystemExit(f"{name}: se esperaban saltos crlf")
         archive.extractall(folder)
+    subprocess.run([sys.executable, "-B", "tests/lector.py", str(folder / "lector.py")], check=True)
 
     seed = folder / "alba-fabrica.img"
     disk = folder / "alba-disk.img"

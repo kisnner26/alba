@@ -9,7 +9,10 @@ fn get(host: &str, path: &str) -> Result<(), &'static str> {
     if !path.starts_with('/') || !path.bytes().all(|x| x.is_ascii_graphic() && x != b'#') {
         return Err("ruta invalida");
     }
-    let (name, port) = if let Some(n) = host.strip_suffix(":8080") {
+    let relay = host.strip_prefix("https://");
+    let (name, port) = if relay.is_some() {
+        ("10.0.2.2", 8080)
+    } else if let Some(n) = host.strip_suffix(":8080") {
         (n, 8080)
     } else {
         (host, 80)
@@ -22,13 +25,27 @@ fn get(host: &str, path: &str) -> Result<(), &'static str> {
     };
     let mut request = [0; 440];
     let mut n = 0;
-    for part in [
-        "GET ",
-        path,
-        " HTTP/1.0\r\nHost: ",
-        host,
-        "\r\nConnection: close\r\nAccept-Encoding: identity\r\n\r\n",
-    ] {
+    let parts = if let Some(url) = relay {
+        if url.is_empty()
+            || !url
+                .bytes()
+                .all(|b| b.is_ascii_graphic() && !b"?#@".contains(&b))
+            || path != "/"
+        {
+            return Err("use https://dominio/ruta sin parametros");
+        }
+        alba::write(b"tls externo: lector local del anfitrion\n");
+        ["ALBA/1 ", url, "\n", "", ""]
+    } else {
+        [
+            "GET ",
+            path,
+            " HTTP/1.0\r\nHost: ",
+            host,
+            "\r\nConnection: close\r\nAccept-Encoding: identity\r\n\r\n",
+        ]
+    };
+    for part in parts {
         let end = n + part.len();
         request
             .get_mut(n..end)
