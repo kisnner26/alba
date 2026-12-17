@@ -536,6 +536,7 @@ const MAX_EXITED: usize = 32;
 /// espera, el codigo queda guardado (hasta 32) para un `wait_child` posterior.
 pub fn exit_with(code: u64) -> ! {
     irq::save();
+    crate::net::release();
     for fd in 0..2 {
         close_file(fd);
     }

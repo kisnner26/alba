@@ -59,6 +59,7 @@ pub extern "C" fn _start() -> ! {
                         "red: sin respuesta arp"
                     }
                 };
+                alba::syscall(33, 0, 0, 0, 0);
                 alba::println!("{}", status);
             }
             "mv" => {

@@ -23,9 +23,16 @@ struct Device {
     mac: [u8; 6],
     posted: [u16; 2],
     sequence: u64,
+    flows: [Flow; 2],
+}
+
+// un flujo por proceso. el dueño cero indica una ranura libre.
+struct Flow {
+    sequence: u64,
     peer: u64,
     owner: u64,
     port: u16,
+    next_port: u16,
     txid: [u8; 2],
     answer: [u8; 512],
     answer_len: usize,
@@ -65,15 +72,24 @@ impl Device {
             mac,
             posted: [0; 2],
             sequence: 0,
-            peer: 0,
-            owner: 0,
-            port: 0,
-            txid: [0; 2],
-            answer: [0; 512],
-            answer_len: 0,
-            router: None,
+            flows: [const {
+                Flow {
+                    sequence: 0,
+                    peer: 0,
+                    owner: 0,
+                    port: 0,
+                    next_port: 0,
+                    txid: [0; 2],
+                    answer: [0; 512],
+                    answer_len: 0,
+                    router: None,
+                }
+            }; 2],
         };
         mmio.write(virtio::STATUS, ready | virtio::ST_DRIVER_OK);
+        for flow in &mut dev.flows {
+            flow.next_port = crate::timer::count() as u16;
+        }
         dev.post(RX);
         gic::enable(mmio.irq());
         Some(dev)
@@ -95,7 +111,15 @@ impl Device {
         used == self.posted[q]
     }
 
+    fn own(&self) -> Option<usize> {
+        let pid = crate::sched::current_id() as u64;
+        self.flows.iter().position(|f| f.owner == pid)
+    }
+
     fn request(&mut self) -> Option<u64> {
+        let index = self
+            .own()
+            .or_else(|| self.flows.iter().position(|f| f.owner == 0))?;
         if !self.returned(TX) {
             return None;
         }
@@ -112,22 +136,28 @@ impl Device {
         packet[28..32].copy_from_slice(&LOCAL);
         packet[38..42].copy_from_slice(&ROUTER);
         packet[32..38].fill(0);
-        self.port = 0;
-        self.owner = 0;
-        self.router = None;
         self.sequence += 1;
+        let f = &mut self.flows[index];
+        f.owner = crate::sched::current_id() as u64;
+        f.sequence = self.sequence;
+        f.router = None;
+        f.port = 0;
+        f.peer = 0;
+        f.answer_len = 0;
         self.post(TX);
         Some(self.sequence)
     }
 
-    // un flujo activo. ip y puertos se fijan al abrir y son propiedad del proceso.
+    // un flujo por dueño. ip y puertos se fijan al abrir y son propiedad del proceso.
     fn send(&mut self, data: &[u8], peer: u64, token: u64) -> Option<u64> {
-        let router = self.router?;
+        let index = self.own()?;
         let tcp = peer != 0;
-        let pid = crate::sched::current_id() as u64;
+
         if !self.returned(TX) {
             return None;
         }
+        let flow = &mut self.flows[index];
+        let router = flow.router?;
         let (proto, dst, port, flags, header, payload) = if tcp {
             let flags = *data.get(8)?;
             if !(9..=449).contains(&data.len())
@@ -151,16 +181,18 @@ impl Device {
             if !(12..=512).contains(&data.len()) {
                 return None;
             }
-            self.txid = [data[0], data[1]];
+            flow.txid = [data[0], data[1]];
             (17, 0x0a000203, 53, 0, 8, data)
         };
         if token == 0 {
-            self.port = 0xc000 | (crate::timer::count() as u16 & 0x3fff);
+            // reservar la paridad de cada ranura y evitar reutilizar el último puerto.
+            flow.next_port = flow.next_port.wrapping_add(1);
+            flow.port = 0xc000 | ((flow.next_port & 0x1fff) << 1) | index as u16;
             self.sequence += 1;
-            self.owner = pid;
-            self.peer = peer;
-            self.answer_len = 0;
-        } else if token != self.sequence || self.owner != pid || self.peer != peer {
+            flow.sequence = self.sequence;
+            flow.peer = peer;
+            flow.answer_len = 0;
+        } else if token != flow.sequence || flow.peer != peer {
             return None;
         }
         let len = (header + payload.len()) as u16;
@@ -179,7 +211,7 @@ impl Device {
         p[16..18].copy_from_slice(&(20 + len).to_be_bytes());
         let sum = checksum(&p[14..34], 0);
         p[24..26].copy_from_slice(&sum.to_be_bytes());
-        p[34..36].copy_from_slice(&self.port.to_be_bytes());
+        p[34..36].copy_from_slice(&flow.port.to_be_bytes());
         p[36..38].copy_from_slice(&port.to_be_bytes());
         let at = if tcp {
             p[38..46].copy_from_slice(&data[..8]);
@@ -206,26 +238,31 @@ impl Device {
         p[34 + header..34 + len as usize].copy_from_slice(payload);
         let sum = checksum(&p[34..34 + len as usize], pseudo(dst, proto, len));
         p[at..at + 2].copy_from_slice(&if sum == 0 && !tcp { 65535 } else { sum }.to_be_bytes());
+        let id = flow.sequence;
         self.post(TX);
-        Some(self.sequence)
+        Some(id)
     }
 
     fn accept(&mut self, p: &[u8]) {
-        if p.len() < 54
-            || self.port == 0
+        if p.len() < 54 {
+            return;
+        }
+        // la paridad selecciona la ranura, el puerto completo valida la trama.
+        let flow = &mut self.flows[usize::from(p[37] & 1)];
+        if flow.port == 0
             || p[..6] != self.mac
             || p[12..15] != [8, 0, 0x45]
             || p[20] & !0x40 != 0
             || p[21] != 0
             || p[30..34] != LOCAL
-            || p[36..38] != self.port.to_be_bytes()
+            || p[36..38] != flow.port.to_be_bytes()
             || checksum(&p[14..34], 0) != 0
         {
             return;
         }
-        let tcp = self.peer != 0;
+        let tcp = flow.peer != 0;
         let (proto, dst, port) = if tcp {
-            (6, (self.peer >> 16) as u32, self.peer as u16)
+            (6, (flow.peer >> 16) as u32, flow.peer as u16)
         } else {
             (17, 0x0a000203, 53)
         };
@@ -253,23 +290,23 @@ impl Device {
                 return;
             }
             // un segmento con datos puede sustituir una confirmación sin datos.
-            if self.answer_len != 0
-                && (self.answer[13] != 16
-                    || self.answer_len != usize::from(self.answer[12] >> 4) * 4)
+            if flow.answer_len != 0
+                && (flow.answer[13] != 16
+                    || flow.answer_len != usize::from(flow.answer[12] >> 4) * 4)
             {
                 return;
             }
             segment
         } else {
-            if p[38..40] != len.to_be_bytes() || p[42..44] != self.txid {
+            if p[38..40] != len.to_be_bytes() || p[42..44] != flow.txid {
                 return;
             }
-            self.port = 0;
+            flow.port = 0;
             &segment[8..]
         };
-        self.answer_len = bytes.len();
-        self.answer[..bytes.len()].copy_from_slice(bytes);
-        crate::sched::wake_network(self.sequence);
+        flow.answer_len = bytes.len();
+        flow.answer[..bytes.len()].copy_from_slice(bytes);
+        crate::sched::wake_network(flow.sequence);
     }
 
     fn receive(&mut self) {
@@ -296,9 +333,12 @@ impl Device {
                     && p[32..38] == self.mac
                     && p[38..42] == LOCAL
                 {
-                    self.router = p[6..12].try_into().ok();
-                    if self.port == 0 {
-                        crate::sched::wake_network(self.sequence);
+                    // la puerta de enlace es la misma para todos los solicitantes.
+                    for flow in &mut self.flows {
+                        if flow.owner != 0 && flow.router.is_none() {
+                            flow.router = p[6..12].try_into().ok();
+                            crate::sched::wake_network(flow.sequence);
+                        }
                     }
                 }
             }
@@ -319,12 +359,32 @@ pub fn irq(id: u32) -> bool {
     dev.mmio.write(virtio::INTERRUPT_ACK, status);
     if status & 1 != 0 {
         dev.receive();
+        if dev.returned(TX) {
+            crate::sched::wake_network(TX_READY);
+        }
     }
     true
 }
 
+const TX_READY: u64 = u64::MAX;
+
+// un descriptor compartido. dormir con plazo si la dma aún lo retiene.
+// se llama con irq enmascaradas y se comprueba de nuevo antes de escribir.
+fn wait_tx() {
+    // la referencia termina antes de ceder la cpu.
+    let busy = unsafe { &*addr_of_mut!(NIC) }
+        .as_ref()
+        .is_some_and(|d| !d.returned(TX));
+    if busy {
+        crate::sched::wait_network(TX_READY, 2);
+    }
+}
+
 pub fn gateway(token: u64) -> Option<u64> {
     let guard = irq::save();
+    if token == 0 {
+        wait_tx();
+    }
     // serializa el acceso con el manejador de interrupciones del mismo núcleo.
     let nic = unsafe { &mut *addr_of_mut!(NIC) };
     if token == 0 && nic.is_none() {
@@ -334,7 +394,8 @@ pub fn gateway(token: u64) -> Option<u64> {
         if token == 0 {
             dev.request()
         } else {
-            Some((dev.sequence == token && dev.router.is_some()) as u64)
+            let flow = &dev.flows[dev.own()?];
+            Some((flow.sequence == token && flow.router.is_some()) as u64)
         }
     });
     irq::restore(guard);
@@ -361,13 +422,18 @@ fn checksum(data: &[u8], mut sum: u32) -> u16 {
 
 pub fn transfer(buf: &mut [u8], token: u64, peer: u64) -> Option<u64> {
     let guard = irq::save();
+    if token == 0 || peer != 0 {
+        wait_tx();
+    }
     // el mismo bloqueo que protege las colas frente a la irq.
     let nic = unsafe { &mut *addr_of_mut!(NIC) };
     let result = nic.as_mut().and_then(|dev| {
         if token == 0 || peer != 0 {
             return dev.send(buf, peer, token);
         }
-        if dev.owner != crate::sched::current_id() as u64 || token != dev.sequence {
+        let index = dev.own()?;
+        let dev = &mut dev.flows[index];
+        if token != dev.sequence {
             return None;
         }
         let n = dev.answer_len;
@@ -387,6 +453,7 @@ pub fn wait(token: u64) {
     let guard = irq::save();
     // la irq y las otras tareas no pueden modificar nic en esta sección.
     let delay = unsafe { &*addr_of_mut!(NIC) }.as_ref().and_then(|dev| {
+        let dev = &dev.flows[dev.own()?];
         if dev.sequence != token || token == 0 {
             None
         } else if dev.port != 0 && dev.answer_len == 0 {
@@ -399,6 +466,19 @@ pub fn wait(token: u64) {
     });
     if let Some(ticks) = delay {
         crate::sched::wait_network(token, ticks);
+    }
+    irq::restore(guard);
+}
+
+// cancela solo el flujo del llamante. también se ejecuta si falla en el0.
+pub fn release() {
+    let guard = irq::save();
+    // irq enmascarada y la dma usa memoria del dispositivo.
+    if let Some(dev) = unsafe { &mut *addr_of_mut!(NIC) } {
+        if let Some(i) = dev.own() {
+            dev.flows[i].port = 0;
+            dev.flows[i].owner = 0;
+        }
     }
     irq::restore(guard);
 }

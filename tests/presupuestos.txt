@@ -24,6 +24,7 @@ programa.intruso2.bytes                        5259
 programa.lanzador.bytes                        6267
 programa.leer.bytes                            6888
 programa.ls.bytes                              6342
+programa.nettest.bytes                         7485
 programa.ps.bytes                              6410
 programa.redir.bytes                           7812
 programa.rm.bytes                              6662

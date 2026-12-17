@@ -72,6 +72,10 @@ pub fn dispatch(nr: u64, a: [u64; 5]) -> u64 {
         30 => output_slice(a[0], a[1]).and_then(|buf| crate::net::transfer(buf, a[2], 0)).unwrap_or(ERR),
         32 if a[3] != 0 => output_slice(a[0], a[1])
             .and_then(|buf| crate::net::transfer(buf, a[2], a[3])).unwrap_or(ERR),
+        33 => {
+            crate::net::release();
+            0
+        }
         31 => {
             crate::net::wait(a[0]);
             0

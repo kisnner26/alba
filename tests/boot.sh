@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# arranca alba en qemu y comprueba la salida. dieciseis pruebas:
+# arranca alba en qemu y comprueba la salida. diecisiete pruebas:
 #   1. arranque normal: lineas esperadas y ninguna excepcion, panic, ERROR o FALLO
 #   2. feature wx-test: escribir en el texto del kernel debe dar un fallo de datos (W^X activo)
 #   3. -m 256M: el kernel debe leer el tamano real de la RAM del DTB
@@ -16,6 +16,7 @@
 #   14. corte de energía: matar qemu a mitad de escrituras y volver a montar el mismo disco
 #   15. tuberías: contrapresión, lector que cierra antes de tiempo y segundo comando inexistente
 #   16. dns y tcp sobre una red virtual privada con errores de transporte
+#   17. dos procesos dns simultáneos con respuestas fuera de orden
 # uso: tests/boot.sh   (BOOT_SECS=12 por defecto para la prueba 1)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -312,3 +313,6 @@ echo "ok: tuberias verificadas (copia identica de $copiados bytes por una tuberi
 rustc --edition=2021 --test user/src/dns.rs -o target/dns-unit
 target/dns-unit
 python3 tests/dns.py "$KERNEL" "$DISK"
+
+# --- 17. el disco de resistencia incluye nettest, ausente en la entrega ---
+python3 tests/dns.py "$KERNEL" target/alba-soak.img parallel

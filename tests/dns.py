@@ -92,28 +92,56 @@ def exchange(link, mode):
     def send(p):
         link.sendall(struct.pack('!I', len(p)) + p)
 
-    arp = receive()
-    mac = arp[6:12]
-    assert arp[12:22] == bytes.fromhex('08060001080006040001')
-    send(mac + router + arp[12:21] + b'\x02' + router + arp[38:42] + mac + local)
+    def answer_arp(arp):
+        mac = arp[6:12]
+        assert arp[12:22] == bytes.fromhex('08060001080006040001')
+        send(mac + router + arp[12:21] + b'\x02' + router + arp[38:42] + mac + local)
+        return mac
+
+    def dns_reply(frame, mac):
+        assert frame[:14] == router + mac + b'\x08\x00'
+        assert frame[26:34] == local + dns and checksum(frame[14:34]) == 0
+        udp = frame[34:]
+        assert udp[2:4] == b'\x005'
+        assert checksum(local + dns + b'\x00\x11' + udp[4:6] + udp) == 0
+        query = udp[8:]
+        name = query[13:17]
+        assert name in (b'alba', b'beta') and query[12:] == b'\x04' + name + b'\x04test\0\0\x01\0\x01'
+        suffix = 1 if name == b'alba' else 2
+        port = udp[:2]
+        answer = query[:2] + bytes.fromhex('81800001000100000000') + query[12:]
+        answer += bytes.fromhex('c00c000100010000003c0004c00002') + bytes([suffix])
+        size = len(answer) + 8
+        ip = struct.pack('!BBHHHBBH', 69, 0, size + 20, 0, 0, 64, 17, 0) + dns + local
+        head = mac + router + b'\x08\x00' + ip[:10] + struct.pack('!H', checksum(ip)) + ip[12:]
+        udp = b'\x005' + udp[:2] + struct.pack('!HH', size, 0) + answer
+        check = checksum(dns + local + b'\x00\x11' + udp[4:6] + udp)
+        valid = head + udp[:6] + struct.pack('!H', check or 65535) + answer
+        return name, port, valid
+
+    if mode == 'parallel':
+        ports = set()
+        for _ in range(2):
+            pending = []
+            while len(pending) < 2:
+                frame = receive()
+                if frame[12:14] == b'\x08\x06':
+                    answer_arp(frame)
+                else:
+                    pending.append(dns_reply(frame, frame[6:12]))
+            assert {name for name, _, _ in pending} == {b'alba', b'beta'}
+            for _, port, _ in pending:
+                assert port not in ports
+                ports.add(port)
+            for _, _, reply in reversed(pending):
+                send(reply)
+        return
+
+    mac = answer_arp(receive())
     if mode == 'tcp':
         return tcp_exchange(receive, send, mac, router, local)
-    frame = receive()
-    assert frame[:14] == router + mac + b'\x08\x00'
-    assert frame[26:34] == local + dns and checksum(frame[14:34]) == 0
-    udp = frame[34:]
-    assert udp[2:4] == b'\x005'
-    assert checksum(local + dns + b'\x00\x11' + udp[4:6] + udp) == 0
-    query = udp[8:]
-    assert query[12:] == b'\x04alba\x04test\0\0\x01\0\x01'
-    answer = query[:2] + bytes.fromhex('81800001000100000000') + query[12:]
-    answer += bytes.fromhex('c00c000100010000003c0004c0000201')
-    size = len(answer) + 8
-    ip = struct.pack('!BBHHHBBH', 69, 0, size + 20, 0, 0, 64, 17, 0) + dns + local
-    head = mac + router + b'\x08\x00' + ip[:10] + struct.pack('!H', checksum(ip)) + ip[12:]
-    udp = b'\x005' + udp[:2] + struct.pack('!HH', size, 0) + answer
-    check = checksum(dns + local + b'\x00\x11' + udp[4:6] + udp)
-    valid = head + udp[:6] + struct.pack('!H', check or 65535) + answer
+    name, _, valid = dns_reply(receive(), mac)
+    assert name == b'alba'
     # un datagrama dañado no debe desplazar a la respuesta válida.
     send(valid[:-1] + b'\x02')
     if mode == 'delayed':
@@ -140,6 +168,23 @@ def test(kernel, disk, mode):
                 if b'alba shell.' in line:
                     break
             start = time.monotonic_ns()
+            if mode == 'parallel':
+                proc.stdin.write(b'nettest\n')
+                proc.stdin.flush()
+                exchange(host, mode)
+                result = b''
+                for line in proc.stdout:
+                    result += line
+                    if b'nettest: ok' in line:
+                        break
+                assert b'nettest: ok' in result, result
+                for record in (b'alba.test 192.0.2.1', b'beta.test 192.0.2.2'):
+                    assert result.count(record) == 2, result
+                proc.stdin.write(b'\x01x')
+                proc.stdin.flush()
+                assert proc.wait(timeout=3) == 0
+                print('ok: dos rondas dns simultáneas con respuestas invertidas')
+                return
             proc.stdin.write(b'web 192.0.2.1 /prueba\necho acabado\n' if mode == 'tcp' else b'dns alba.test\n')
             proc.stdin.flush()
             exchange(host, mode)
@@ -184,6 +229,9 @@ def test(kernel, disk, mode):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) == 4 and sys.argv[3] == 'parallel':
+        test(*sys.argv[1:])
+        sys.exit(0)
     for mode in ('normal', 'delayed', 'lost', 'tcp'):
         test(*sys.argv[1:], mode)
     print('ok: dns sobre ipv4 y udp en enlace privado')
