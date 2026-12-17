@@ -4,6 +4,7 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 from threading import Timer
 
 
@@ -16,7 +17,7 @@ def checksum(data):
     return total ^ 65535
 
 
-def exchange(link):
+def exchange(link, mode):
     router = bytes.fromhex('52550a000202')
     local = socket.inet_aton('10.0.2.15')
     dns = socket.inet_aton('10.0.2.3')
@@ -60,10 +61,13 @@ def exchange(link):
     valid = head + udp[:6] + struct.pack('!H', check or 65535) + answer
     # un datagrama dañado no debe desplazar a la respuesta válida.
     send(valid[:-1] + b'\x02')
-    send(valid)
+    if mode == 'delayed':
+        time.sleep(0.25)
+    if mode != 'lost':
+        send(valid)
 
 
-def test(kernel, disk):
+def test(kernel, disk, mode):
     host, guest = socket.socketpair()
     cmd = ['qemu-system-aarch64', '-machine', 'virt', '-cpu', 'cortex-a72', '-m', '128M',
            '-nographic', '-kernel', kernel, '-global', 'virtio-mmio.force-legacy=false',
@@ -80,14 +84,29 @@ def test(kernel, disk):
             for line in proc.stdout:
                 if b'alba shell.' in line:
                     break
+            start = time.monotonic_ns()
             proc.stdin.write(b'dns alba.test\n')
             proc.stdin.flush()
-            exchange(host)
+            exchange(host, mode)
+            expected = b'dns: tiempo agotado' if mode == 'lost' else b'alba.test 192.0.2.1'
             for line in proc.stdout:
-                if b'alba.test 192.0.2.1' in line:
+                if expected in line:
                     break
             else:
                 raise RuntimeError('no se recibió la respuesta dns esperada')
+            elapsed = (time.monotonic_ns() - start) // 1000
+            if mode == 'lost':
+                if elapsed < 2800000:
+                    raise RuntimeError('vencimiento prematuro')
+                proc.stdin.write(b'dns alba.test\n')
+                proc.stdin.flush()
+                exchange(host, 'normal')
+                for line in proc.stdout:
+                    if b'alba.test 192.0.2.1' in line:
+                        break
+                else:
+                    raise RuntimeError('no se recuperó la red tras el vencimiento')
+            print(f'dns {mode}: {elapsed} us de pared')
             proc.stdin.write(b'\x01x')
             proc.stdin.flush()
             assert proc.wait(timeout=3) == 0
@@ -98,5 +117,6 @@ def test(kernel, disk):
 
 
 if __name__ == '__main__':
-    test(*sys.argv[1:])
+    for mode in ('normal', 'delayed', 'lost'):
+        test(*sys.argv[1:], mode)
     print('ok: dns sobre ipv4 y udp en enlace privado')

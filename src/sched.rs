@@ -133,6 +133,7 @@ struct Task {
 /// motivo de un bloqueo
 #[derive(PartialEq)]
 enum Wait {
+    Network(u64),
     Child(usize), // espera a que termine el proceso con ese id
     Input,        // espera entrada de la consola
     Disk,         // espera que el disco termine una peticion
@@ -501,6 +502,24 @@ pub fn yield_now() {
     let g = irq::save();
     switch_away(Mode::Ready);
     irq::restore(g);
+}
+
+// se entra con irq enmascarada desde la comprobación del dispositivo.
+// espera y plazo comparten la misma entrada, sin duplicar la tarea.
+pub fn wait_network(token: u64, ticks: u64) {
+    sched().current.as_mut().unwrap().wait = Some(Wait::Network(token));
+    sleep(ticks);
+    sched().current.as_mut().unwrap().wait = None;
+}
+
+// tras el eoi, wake_sleepers contabiliza y mueve una sola vez a cada tarea.
+pub fn wake_network(token: u64) {
+    for t in &mut sched().sleeping {
+        if t.wait == Some(Wait::Network(token)) {
+            t.wake = 0;
+            NEED.store(true, Ordering::Relaxed);
+        }
+    }
 }
 
 pub fn sleep(ticks: u64) {

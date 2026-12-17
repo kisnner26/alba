@@ -52,7 +52,7 @@ pub extern "C" fn _start() -> ! {
                 let status = if token == u64::MAX {
                     "red: dispositivo no disponible"
                 } else {
-                    alba::sleep(2);
+                    alba::syscall(31, token, 0, 0, 0);
                     if alba::syscall(29, token, 0, 0, 0) == 1 {
                         "red: puerta de enlace 10.0.2.2 responde por arp"
                     } else {

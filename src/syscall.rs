@@ -70,6 +70,10 @@ pub fn dispatch(nr: u64, a: [u64; 5]) -> u64 {
         // 0 inicia una consulta arp; su identificador permite leer el resultado.
         29 => crate::net::gateway(a[0]).unwrap_or(ERR),
         30 => output_slice(a[0], a[1]).and_then(|buf| crate::net::dns(buf, a[2])).unwrap_or(ERR),
+        31 => {
+            crate::net::wait(a[0]);
+            0
+        }
         _ => ERR,
     }
 }

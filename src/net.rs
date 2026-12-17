@@ -186,6 +186,7 @@ impl Device {
         self.answer_len = len as usize - 8;
         self.answer[..self.answer_len].copy_from_slice(&udp[8..]);
         self.port = 0;
+        crate::sched::wake_network(self.sequence);
     }
     fn receive(&mut self) {
         if !self.returned(RX) {
@@ -212,6 +213,9 @@ impl Device {
                     && p[38..42] == LOCAL
                 {
                     self.router = p[6..12].try_into().ok();
+                    if self.port == 0 {
+                        crate::sched::wake_network(self.sequence);
+                    }
                 }
             }
         }
@@ -289,4 +293,26 @@ pub fn dns(buf: &mut [u8], token: u64) -> Option<u64> {
     });
     irq::restore(guard);
     result
+}
+
+// comprobar y dormir bajo la misma máscara evita perder la respuesta entre
+// ambas operaciones. ninguna referencia al dispositivo cruza el cambio de tarea.
+pub fn wait(token: u64) {
+    let guard = irq::save();
+    // la irq y las otras tareas no pueden modificar nic en esta sección.
+    let delay = unsafe { &*addr_of_mut!(NIC) }.as_ref().and_then(|dev| {
+        if dev.sequence != token || token == 0 {
+            None
+        } else if dev.port != 0 {
+            Some(30)
+        } else if dev.router.is_none() {
+            Some(2)
+        } else {
+            None
+        }
+    });
+    if let Some(ticks) = delay {
+        crate::sched::wait_network(token, ticks);
+    }
+    irq::restore(guard);
 }
