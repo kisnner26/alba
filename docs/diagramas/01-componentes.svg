@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="624" viewBox="0 0 1230 624" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="1230" height="624" fill="#FFFFFF"/><defs>
+<marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#000000" stroke-width="1.2"/></marker>
+<marker id="filled" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/></marker>
+</defs>
+<rect x="8" y="8" width="1214" height="608" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M8,8 H194.07999999999998 V22 L184.07999999999998,34 H8 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="18" y="26" font-weight="bold">cmp componentes de alba</text>
+<path d="M32,60h244v523h-244z m0,0h157v19h-157z" fill="none" stroke="black"/>
+<text x="39" y="74" font-size="11" text-anchor="start" fill="#000000" font-weight="bold">usuario · EL0</text>
+<path d="M334,60h554v523h-554z m0,0h157v19h-157z" fill="none" stroke="black"/>
+<text x="341" y="74" font-size="11" text-anchor="start" fill="#000000" font-weight="bold">núcleo · EL1</text>
+<path d="M952,60h246v523h-246z m0,0h157v19h-157z" fill="none" stroke="black"/>
+<text x="959" y="74" font-size="11" text-anchor="start" fill="#000000" font-weight="bold">máquina virtual</text>
+<rect x="49" y="100" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="154.0" y="120" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="154.0" y="136" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">consola y programas</text>
+<text x="154.0" y="152" font-size="11" text-anchor="middle" fill="#000000">sh, cat, edit, ps</text>
+<text x="154.0" y="166" font-size="11" text-anchor="middle" fill="#000000">órdenes y tuberías</text>
+<rect x="235" y="108" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="110" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="115" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="49" y="222" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="154.0" y="242" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="154.0" y="258" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">escritorio</text>
+<text x="154.0" y="274" font-size="11" text-anchor="middle" fill="#000000">desktop y gfx</text>
+<text x="154.0" y="288" font-size="11" text-anchor="middle" fill="#000000">ventana, dock y notas</text>
+<rect x="235" y="230" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="232" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="237" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="49" y="344" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="154.0" y="364" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="154.0" y="380" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">clientes de red</text>
+<text x="154.0" y="396" font-size="11" text-anchor="middle" fill="#000000">dns y web</text>
+<text x="154.0" y="410" font-size="11" text-anchor="middle" fill="#000000">resolución y cliente tcp</text>
+<rect x="235" y="352" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="354" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="359" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="49" y="466" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="154.0" y="486" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="154.0" y="502" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">biblioteca de usuario</text>
+<text x="154.0" y="518" font-size="11" text-anchor="middle" fill="#000000">user/src/lib.rs</text>
+<text x="154.0" y="532" font-size="11" text-anchor="middle" fill="#000000">llamadas al sistema</text>
+<rect x="235" y="474" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="476" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="231" y="481" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<path d="M259,143 L303,143" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4"/>
+<path d="M259,265 L303,265" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4"/>
+<path d="M259,387 L303,387" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4"/>
+<path d="M303,143 L303,509 L259,509" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="214" y="449" font-size="10" text-anchor="start" fill="#000000" font-style="italic">«usa»</text>
+<rect x="355" y="100" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="460.0" y="120" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="460.0" y="136" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">memoria virtual</text>
+<text x="460.0" y="152" font-size="11" text-anchor="middle" fill="#000000">vm, mmu, pmm y heap</text>
+<text x="460.0" y="166" font-size="11" text-anchor="middle" fill="#000000">páginas y permisos</text>
+<rect x="541" y="108" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="537" y="110" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="537" y="115" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="355" y="222" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="460.0" y="242" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="460.0" y="258" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">planificador</text>
+<text x="460.0" y="274" font-size="11" text-anchor="middle" fill="#000000">sched y pipe</text>
+<text x="460.0" y="288" font-size="11" text-anchor="middle" fill="#000000">tareas, esperas y flujo</text>
+<rect x="541" y="230" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="537" y="232" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="537" y="237" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="355" y="344" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="460.0" y="364" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="460.0" y="380" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">excepciones</text>
+<text x="460.0" y="396" font-size="11" text-anchor="middle" fill="#000000">trap y syscall</text>
+<text x="460.0" y="410" font-size="11" text-anchor="middle" fill="#000000">validación y despacho</text>
+<rect x="541" y="352" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="537" y="354" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="537" y="359" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<path d="M259,533 L460,533 L460,430" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="469" y="488" font-size="12" text-anchor="start" fill="#000000" font-style="italic">svc</text>
+<path d="M460,222 L460,186" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="470" y="208" font-size="10" text-anchor="start" fill="#000000" font-style="italic">«usa»</text>
+<path d="M460,344 L460,308" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="470" y="330" font-size="10" text-anchor="start" fill="#000000" font-style="italic">«usa»</text>
+<rect x="654" y="100" width="214" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="761.0" y="120" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="761.0" y="136" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">archivos y caché</text>
+<text x="761.0" y="152" font-size="11" text-anchor="middle" fill="#000000">fs, fs_v2, cache y blk</text>
+<text x="761.0" y="166" font-size="11" text-anchor="middle" fill="#000000">volumen albafs v2</text>
+<rect x="844" y="108" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="110" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="115" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="970" y="100" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="1075.0" y="120" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«device»</text>
+<text x="1075.0" y="136" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">virtio-blk</text>
+<text x="1075.0" y="152" font-size="11" text-anchor="middle" fill="#000000">disco de trabajo</text>
+<text x="1075.0" y="166" font-size="11" text-anchor="middle" fill="#000000">alba-disk.img</text>
+<path d="M868,143 L970,143" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="919" y="135" font-size="12" text-anchor="middle" fill="#000000">sectores</text>
+<rect x="654" y="222" width="214" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="761.0" y="242" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="761.0" y="258" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">pantalla y entrada</text>
+<text x="761.0" y="274" font-size="11" text-anchor="middle" fill="#000000">gpu e input</text>
+<text x="761.0" y="288" font-size="11" text-anchor="middle" fill="#000000">regiones y eventos</text>
+<rect x="844" y="230" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="232" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="237" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="970" y="222" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="1075.0" y="242" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«device»</text>
+<text x="1075.0" y="258" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">virtio-gpu e input</text>
+<text x="1075.0" y="274" font-size="11" text-anchor="middle" fill="#000000">salida gráfica, teclado</text>
+<text x="1075.0" y="288" font-size="11" text-anchor="middle" fill="#000000">y puntero absoluto</text>
+<path d="M868,265 L970,265" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="919" y="257" font-size="12" text-anchor="middle" fill="#000000">colas</text>
+<rect x="654" y="344" width="214" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="761.0" y="364" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="761.0" y="380" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">red</text>
+<text x="761.0" y="396" font-size="11" text-anchor="middle" fill="#000000">net y virtio</text>
+<text x="761.0" y="410" font-size="11" text-anchor="middle" fill="#000000">arp, ipv4, udp y tcp</text>
+<rect x="844" y="352" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="354" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="359" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="970" y="344" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="1075.0" y="364" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«device»</text>
+<text x="1075.0" y="380" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">virtio-net</text>
+<text x="1075.0" y="396" font-size="11" text-anchor="middle" fill="#000000">red de usuario de qemu</text>
+<text x="1075.0" y="410" font-size="11" text-anchor="middle" fill="#000000">puerta 10.0.2.2</text>
+<path d="M868,387 L970,387" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="919" y="379" font-size="12" text-anchor="middle" fill="#000000">tramas</text>
+<rect x="654" y="466" width="214" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="761.0" y="486" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«component»</text>
+<text x="761.0" y="502" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">interrupciones</text>
+<text x="761.0" y="518" font-size="11" text-anchor="middle" fill="#000000">gic, timer y console</text>
+<text x="761.0" y="532" font-size="11" text-anchor="middle" fill="#000000">reloj y consola serie</text>
+<rect x="844" y="474" width="16" height="12" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="476" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="840" y="481" width="8" height="3" fill="#FEFECE" stroke="#000000"/>
+<rect x="970" y="466" width="210" height="86" rx="0" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="1075.0" y="486" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«device»</text>
+<text x="1075.0" y="502" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">gicv2, timer y uart</text>
+<text x="1075.0" y="518" font-size="11" text-anchor="middle" fill="#000000">controlador de irq</text>
+<text x="1075.0" y="532" font-size="11" text-anchor="middle" fill="#000000">y puerto pl011</text>
+<path d="M970,509 L868,509" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="919" y="501" font-size="12" text-anchor="middle" fill="#000000">irq</text>
+<path d="M565,387 L610,387 L610,143 L654,143" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<path d="M610,265 L654,265" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<path d="M610,387 L654,387" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<path d="M591,381 V393" stroke="white" stroke-width="5"/>
+<path d="M654,509 L591,509 L591,265 L565,265" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="600" y="472" font-size="10" text-anchor="start" fill="#000000" font-style="italic">despierta</text>
+</svg>

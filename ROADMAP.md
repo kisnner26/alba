@@ -1,12 +1,12 @@
 # hoja de ruta de alba
 
-referencia funcional `0dbf263`. [medidas y límites](ENGINEERING_REPORT.md). cada fila se cierra al reproducir el criterio indicado. conservar la independencia del núcleo y los presupuestos de `tests/presupuestos.txt`.
+referencia funcional `25c910e`. [medidas y límites](ENGINEERING_REPORT.md). cada fila se cierra al reproducir el criterio indicado. conservar la independencia del núcleo y los presupuestos de `tests/presupuestos.txt`.
 
 | prioridad y área | estado y dependencia | criterio para la siguiente entrega |
 |---|---|---|
 | 0 · dell | paquete validado en macos. falta windows x86-64 con qemu | ejecutar el lanzador desde una usb, probar teclado, arrastre, notas tras reinicio, `red` y `dns example.org`. probar también ambos modos de `web`. registrar versión de qemu, salida serie y tiempos |
-| 0 · estabilidad | 16 pruebas automatizadas. falta resistencia extendida en esta revisión | repetir `make soak` durante 30 minutos, conservar logs y comprobar páginas libres antes y después |
-| 1 · red | arp, dns ipv4 y cliente tcp limitado a un flujo | separar consultas por proceso, probar cancelación, dos clientes y respuestas fuera de orden. ampliar el control de flujo, validar cierre simultáneo y retransmisiones prolongadas. para tls nativo hacen falta reloj civil fiable, entropía, raíces de confianza y validación de nombres y cadenas |
+| 0 · estabilidad | 17 pruebas automatizadas. falta resistencia extendida en esta revisión | repetir `make soak` durante 30 minutos, conservar logs y comprobar páginas libres antes y después |
+| 1 · red | arp, [dns ipv4 concurrente](docs/diagramas/07-dns.svg) y tcp con retransmisiones solapadas. dos flujos, uno por proceso | probar cancelación durante una espera y dos clientes tcp concurrentes. ampliar el control de flujo, validar cierre simultáneo y retransmisiones prolongadas. para tls nativo hacen falta reloj civil fiable, entropía, raíces de confianza y validación de nombres y cadenas |
 | 1 · aislamiento | el0, espacios por proceso y wx mutuamente excluyentes. falta revisar invariantes del asignador y dma | comprobar alineaciones, agotamiento, liberación al salir y límites de llamadas. revisar cada uso de `unsafe` antes de ampliar concurrencia |
 | 1 · memoria y planificación | un núcleo, asignación anticipada. falta medir presión | perfilar reserva y uso por zona, acotar barridos de durmientes y probar equidad. evaluar memoria compartida, demanda y copia al escribir con cargas idénticas |
 | 1 · albafs | v2 plano, dos bancos. falta integridad del contenido | verificador fuera de línea y pruebas de escrituras perdidas y reordenadas. diseñar migración reversible antes de añadir jerarquía, permisos, metadatos y reparación |

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="937" viewBox="0 0 1320 937" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="1320" height="937" fill="#FFFFFF"/><defs>
+<marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#000000" stroke-width="1.2"/></marker>
+<marker id="filled" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/></marker>
+</defs>
+<rect x="8" y="8" width="1304" height="921" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M8,8 H277.6 V22 L267.6,34 H8 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="18" y="26" font-weight="bold">sd arranque y ejecución de la shell</text>
+<rect x="45.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="100" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">qemu virt</text>
+<line x1="100" y1="80" x2="100" y2="889" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="269.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="324" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">inicio EL1</text>
+<line x1="324" y1="80" x2="324" y2="889" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="493.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="548" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">memoria</text>
+<line x1="548" y1="80" x2="548" y2="889" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="713.28" y="50" width="117.44" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="772" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">albafs y disco</text>
+<line x1="772" y1="80" x2="772" y2="889" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="941.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="996" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">planificador</text>
+<line x1="996" y1="80" x2="996" y2="889" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="1165.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="1220" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">shell EL0</text>
+<line x1="1220" y1="80" x2="1220" y2="889" stroke="#000000" stroke-dasharray="6,4"/>
+<path d="M100,120 L324,120" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="111.8" y="103" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="115" font-size="11" text-anchor="middle" fill="#000000">1: inicia _start con el DTB en x0</text>
+<path d="M324,154 L364,154 L364,170 L324,170" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="370" y="165" font-size="11" text-anchor="start" fill="#000000">2: pila, bss y kmain</text>
+<path d="M324,203 L548,203" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="332.9" y="186" width="206.2" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="198" font-size="11" text-anchor="middle" fill="#000000">3: configura MMU y páginas físicas</text>
+<path d="M324,237 L548,237" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="350.4" y="220" width="171.2" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="232" font-size="11" text-anchor="middle" fill="#000000">4: reserva la región del DTB</text>
+<path d="M324,271 L772,271" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="442.0" y="254" width="212.1" height="15" fill="#FFFFFF"/>
+<text x="548.0" y="266" font-size="11" text-anchor="middle" fill="#000000">5: inicia virtio-blk y monta albafs</text>
+<path d="M772,305 L324,305" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="482.8" y="288" width="130.4" height="15" fill="#FFFFFF"/>
+<text x="548.0" y="300" font-size="11" text-anchor="middle" fill="#000000">6: volumen disponible</text>
+<path d="M324,339 L364,339 L364,355 L324,355" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="370" y="350" font-size="11" text-anchor="start" fill="#000000">7: vectores, GIC, reloj y consola</text>
+<path d="M324,388 L996,388" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="562.7" y="371" width="194.6" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="383" font-size="11" text-anchor="middle" fill="#000000">8: inicializa la tarea de reposo</text>
+<path d="M324,422 L996,422" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="618.1" y="405" width="83.8" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="417" font-size="11" text-anchor="middle" fill="#000000">9: exec("sh")</text>
+<path d="M996,456 L772,456" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="824.6" y="439" width="118.8" height="15" fill="#FFFFFF"/>
+<text x="884.0" y="451" font-size="11" text-anchor="middle" fill="#000000">10: read_exec("sh")</text>
+<path d="M772,490 L996,490" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="827.5" y="473" width="112.9" height="15" fill="#FFFFFF"/>
+<text x="884.0" y="485" font-size="11" text-anchor="middle" fill="#000000">11: ejecutable ELF</text>
+<path d="M996,524 L548,524" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="616.4" y="507" width="311.2" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="519" font-size="11" text-anchor="middle" fill="#000000">12: valida el ELF, mapea segmentos y prepara la pila</text>
+<path d="M548,558 L996,558" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="628.1" y="541" width="287.8" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="553" font-size="11" text-anchor="middle" fill="#000000">13: espacio de direcciones, entrada y argumentos</text>
+<path d="M996,592 L1036,592 L1036,608 L996,608" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="1042" y="603" font-size="11" text-anchor="start" fill="#000000">14: encola la tarea de usuario</text>
+<path d="M996,641 L324,641" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="600.6" y="624" width="118.8" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="636" font-size="11" text-anchor="middle" fill="#000000">15: pid de la shell</text>
+<path d="M324,675 L772,675" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="459.5" y="658" width="177.1" height="15" fill="#FFFFFF"/>
+<text x="548.0" y="670" font-size="11" text-anchor="middle" fill="#000000">16: habilita la IRQ del disco</text>
+<path d="M324,709 L364,709 L364,725 L324,725" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="370" y="720" font-size="11" text-anchor="start" fill="#000000">17: desenmascara las IRQ</text>
+<path d="M324,758 L996,758" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="571.5" y="741" width="177.1" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="753" font-size="11" text-anchor="middle" fill="#000000">18: cede la CPU con yield_now</text>
+<path d="M996,792 L1220,792" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="990.3" y="775" width="235.4" height="15" fill="#FFFFFF"/>
+<text x="1108.0" y="787" font-size="11" text-anchor="middle" fill="#000000">19: cambia de contexto y entra por eret</text>
+<path d="M1220,826 L324,826" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="584.4" y="809" width="375.3" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="821" font-size="11" text-anchor="middle" fill="#000000">20: escribe el saludo y el indicador alba&gt; por la consola serie</text>
+<path d="M1220,860 L324,860" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="651.4" y="843" width="241.2" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="855" font-size="11" text-anchor="middle" fill="#000000">21: solicita la primera línea de entrada</text>
+<text x="38" y="914" font-size="11" text-anchor="start" fill="#000000" font-style="italic">ruta normal con disco válido, sin GPU ni funciones de prueba. la carga inicial de la shell precede a la activación de la IRQ del disco.</text>
+</svg>

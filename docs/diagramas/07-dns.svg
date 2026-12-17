@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1583" viewBox="0 0 1320 1583" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="1320" height="1583" fill="#FFFFFF"/><defs>
+<marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#000000" stroke-width="1.2"/></marker>
+<marker id="filled" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/></marker>
+</defs>
+<rect x="8" y="8" width="1304" height="1567" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M8,8 H347.2 V22 L337.2,34 H8 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="18" y="26" font-weight="bold">sd resolución dns con espera por interrupción</text>
+<rect x="45.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="100" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">cliente dns</text>
+<line x1="100" y1="80" x2="100" y2="1535" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="269.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="324" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">llamadas EL1</text>
+<line x1="324" y1="80" x2="324" y2="1535" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="489.28" y="50" width="117.44" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="548" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">red del kernel</text>
+<line x1="548" y1="80" x2="548" y2="1535" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="717.0" y="50" width="110" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="772" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">planificador</text>
+<line x1="772" y1="80" x2="772" y2="1535" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="926.84" y="50" width="138.32" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="996" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">GIC y excepciones</text>
+<line x1="996" y1="80" x2="996" y2="1535" stroke="#000000" stroke-dasharray="6,4"/>
+<rect x="1150.84" y="50" width="138.32" height="30" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="1220" y="70" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">virtio-net / qemu</text>
+<line x1="1220" y1="80" x2="1220" y2="1535" stroke="#000000" stroke-dasharray="6,4"/>
+<path d="M100,120 L140,120 L140,136 L100,136" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="146" y="131" font-size="11" text-anchor="start" fill="#000000">1: prepara la pregunta A</text>
+<path d="M100,169 L324,169" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="138.0" y="152" width="147.9" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="164" font-size="11" text-anchor="middle" fill="#000000">2: svc 29 · consulta ARP</text>
+<path d="M324,203 L548,203" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="341.6" y="186" width="188.7" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="198" font-size="11" text-anchor="middle" fill="#000000">3: solicita la MAC de la puerta</text>
+<path d="M548,237 L1220,237" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="766.3" y="220" width="235.4" height="15" fill="#FFFFFF"/>
+<text x="884.0" y="232" font-size="11" text-anchor="middle" fill="#000000">4: publica TX y notifica al dispositivo</text>
+<path d="M548,271 L324,271" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="370.8" y="254" width="130.4" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="266" font-size="11" text-anchor="middle" fill="#000000">5: token de operación</text>
+<path d="M324,305 L100,305" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="184.7" y="288" width="54.6" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="300" font-size="11" text-anchor="middle" fill="#000000">6: token</text>
+<path d="M100,339 L324,339" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="126.4" y="322" width="171.2" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="334" font-size="11" text-anchor="middle" fill="#000000">7: svc 31 · espera con token</text>
+<path d="M324,373 L548,373" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="341.6" y="356" width="188.7" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="368" font-size="11" text-anchor="middle" fill="#000000">8: comprueba si sigue pendiente</text>
+<path d="M548,407 L772,407" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="589.0" y="390" width="142.1" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="402" font-size="11" text-anchor="middle" fill="#000000">9: espera hasta 2 ticks</text>
+<path d="M1220,441 L996,441" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="1045.7" y="424" width="124.6" height="15" fill="#FFFFFF"/>
+<text x="1108.0" y="436" font-size="11" text-anchor="middle" fill="#000000">10: IRQ de recepción</text>
+<path d="M996,475 L548,475" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="671.8" y="458" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="470" font-size="11" text-anchor="middle" fill="#000000">11: despacha la IRQ de virtio-net</text>
+<path d="M548,509 L588,509 L588,525 L548,525" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="594" y="520" font-size="11" text-anchor="start" fill="#000000">12: valida la respuesta ARP</text>
+<path d="M548,558 L772,558" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="559.8" y="541" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="553" font-size="11" text-anchor="middle" fill="#000000">13: marca el token para despertar</text>
+<path d="M548,592 L996,592" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="701.0" y="575" width="142.1" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="587" font-size="11" text-anchor="middle" fill="#000000">14: repone RX y retorna</text>
+<path d="M996,626 L772,626" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="801.3" y="609" width="165.4" height="15" fill="#FFFFFF"/>
+<text x="884.0" y="621" font-size="11" text-anchor="middle" fill="#000000">15: replanifica tras el EOI</text>
+<path d="M324,660 L100,660" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="138.0" y="643" width="147.9" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="655" font-size="11" text-anchor="middle" fill="#000000">16: retorna de la espera</text>
+<path d="M100,694 L324,694" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="114.7" y="677" width="194.6" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="689" font-size="11" text-anchor="middle" fill="#000000">17: svc 29 · comprueba la puerta</text>
+<path d="M324,728 L548,728" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="335.8" y="711" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="723" font-size="11" text-anchor="middle" fill="#000000">18: consulta el token del proceso</text>
+<path d="M548,762 L324,762" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="376.6" y="745" width="118.8" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="757" font-size="11" text-anchor="middle" fill="#000000">19: puerta resuelta</text>
+<path d="M324,796 L100,796" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="181.8" y="779" width="60.5" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="791" font-size="11" text-anchor="middle" fill="#000000">20: éxito</text>
+<path d="M100,830 L324,830" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="108.9" y="813" width="206.2" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="825" font-size="11" text-anchor="middle" fill="#000000">21: svc 30 · envía la pregunta DNS</text>
+<path d="M324,864 L548,864" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="335.8" y="847" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="859" font-size="11" text-anchor="middle" fill="#000000">22: envía el datagrama IPv4 / UDP</text>
+<path d="M548,898 L1220,898" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="763.4" y="881" width="241.2" height="15" fill="#FFFFFF"/>
+<text x="884.0" y="893" font-size="11" text-anchor="middle" fill="#000000">23: publica TX y notifica al dispositivo</text>
+<path d="M548,932 L324,932" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="367.9" y="915" width="136.3" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="927" font-size="11" text-anchor="middle" fill="#000000">24: token de operación</text>
+<path d="M324,966 L100,966" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="181.8" y="949" width="60.5" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="961" font-size="11" text-anchor="middle" fill="#000000">25: token</text>
+<path d="M100,1000 L324,1000" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="123.5" y="983" width="177.1" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="995" font-size="11" text-anchor="middle" fill="#000000">26: svc 31 · espera con token</text>
+<path d="M324,1034 L548,1034" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="338.7" y="1017" width="194.6" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="1029" font-size="11" text-anchor="middle" fill="#000000">27: comprueba si sigue pendiente</text>
+<path d="M548,1068 L772,1068" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="583.1" y="1051" width="153.8" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="1063" font-size="11" text-anchor="middle" fill="#000000">28: espera hasta 30 ticks</text>
+<path d="M1220,1102 L996,1102" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="1045.7" y="1085" width="124.6" height="15" fill="#FFFFFF"/>
+<text x="1108.0" y="1097" font-size="11" text-anchor="middle" fill="#000000">29: IRQ de recepción</text>
+<path d="M996,1136 L548,1136" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="671.8" y="1119" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="1131" font-size="11" text-anchor="middle" fill="#000000">30: despacha la IRQ de virtio-net</text>
+<path d="M548,1170 L588,1170 L588,1186 L548,1186" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="594" y="1181" font-size="11" text-anchor="start" fill="#000000">31: valida IPv4, UDP e id DNS</text>
+<path d="M548,1219 L772,1219" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="559.8" y="1202" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="660.0" y="1214" font-size="11" text-anchor="middle" fill="#000000">32: marca el token para despertar</text>
+<path d="M548,1253 L996,1253" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="701.0" y="1236" width="142.1" height="15" fill="#FFFFFF"/>
+<text x="772.0" y="1248" font-size="11" text-anchor="middle" fill="#000000">33: repone RX y retorna</text>
+<path d="M996,1287 L772,1287" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="801.3" y="1270" width="165.4" height="15" fill="#FFFFFF"/>
+<text x="884.0" y="1282" font-size="11" text-anchor="middle" fill="#000000">34: replanifica tras el EOI</text>
+<path d="M324,1321 L100,1321" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="138.0" y="1304" width="147.9" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="1316" font-size="11" text-anchor="middle" fill="#000000">35: retorna de la espera</text>
+<path d="M100,1355 L324,1355" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="123.5" y="1338" width="177.1" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="1350" font-size="11" text-anchor="middle" fill="#000000">36: svc 30 · lee la respuesta</text>
+<path d="M324,1389 L548,1389" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="335.8" y="1372" width="200.4" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="1384" font-size="11" text-anchor="middle" fill="#000000">37: consulta el token del proceso</text>
+<path d="M548,1423 L324,1423" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="347.5" y="1406" width="177.1" height="15" fill="#FFFFFF"/>
+<text x="436.0" y="1418" font-size="11" text-anchor="middle" fill="#000000">38: copia el mensaje al búfer</text>
+<path d="M324,1457 L100,1457" fill="none" stroke="#000000" stroke-width="1.1" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<rect x="126.4" y="1440" width="171.2" height="15" fill="#FFFFFF"/>
+<text x="212.0" y="1452" font-size="11" text-anchor="middle" fill="#000000">39: longitud de la respuesta</text>
+<path d="M100,1491 L140,1491 L140,1507 L100,1507" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<text x="146" y="1502" font-size="11" text-anchor="start" fill="#000000">40: valida y muestra la IPv4</text>
+<text x="38" y="1560" font-size="11" text-anchor="start" fill="#000000" font-style="italic">caso exitoso con TX libre y respuestas posteriores al bloqueo. se omiten las IRQ de transmisión. un tick equivale a 100 ms.</text>
+</svg>

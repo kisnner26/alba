@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="570" viewBox="0 0 1140 570" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="1140" height="570" fill="#FFFFFF"/><defs>
+<marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#000000" stroke-width="1.2"/></marker>
+<marker id="filled" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/></marker>
+</defs>
+<rect x="8" y="8" width="1124" height="554" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M8,8 H340.23999999999995 V22 L330.23999999999995,34 H8 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="18" y="26" font-weight="bold">class tareas, memoria y descriptores de alba</text>
+<rect x="42" y="76" width="266" height="168" fill="#FEFECE" stroke="black"/>
+<text x="175" y="92" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«struct»</text>
+<text x="175" y="109" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Sched</text>
+<path d="M42,118 L308,118" fill="none" stroke="#000000" stroke-width="1.1"/>
+<text x="55" y="137" font-size="11" text-anchor="start" fill="#000000">current, idle : Option&lt;Box&lt;Task&gt;&gt;</text>
+<text x="55" y="156" font-size="11" text-anchor="start" fill="#000000">ready : VecDeque&lt;Box&lt;Task&gt;&gt;</text>
+<text x="55" y="175" font-size="11" text-anchor="start" fill="#000000">sleeping : Vec&lt;Box&lt;Task&gt;&gt;</text>
+<text x="55" y="194" font-size="11" text-anchor="start" fill="#000000">blocked : Vec&lt;Box&lt;Task&gt;&gt;</text>
+<text x="55" y="213" font-size="11" text-anchor="start" fill="#000000">zombies : Vec&lt;Box&lt;Task&gt;&gt;</text>
+<text x="55" y="232" font-size="11" text-anchor="start" fill="#000000">next_id : usize</text>
+<rect x="437" y="76" width="266" height="168" fill="#FEFECE" stroke="black"/>
+<text x="570" y="92" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«struct»</text>
+<text x="570" y="109" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Task</text>
+<path d="M437,118 L703,118" fill="none" stroke="#000000" stroke-width="1.1"/>
+<text x="450" y="137" font-size="11" text-anchor="start" fill="#000000">id : usize</text>
+<text x="450" y="156" font-size="11" text-anchor="start" fill="#000000">name : [u8; 24]</text>
+<text x="450" y="175" font-size="11" text-anchor="start" fill="#000000">cpu, wake : u64</text>
+<text x="450" y="194" font-size="11" text-anchor="start" fill="#000000">blocks, wakes : u32</text>
+<text x="450" y="213" font-size="11" text-anchor="start" fill="#000000">sp, stack : usize</text>
+<text x="450" y="232" font-size="11" text-anchor="start" fill="#000000">ttbr : u64</text>
+<rect x="832" y="76" width="266" height="149" fill="#FEFECE" stroke="black"/>
+<text x="965" y="92" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«struct»</text>
+<text x="965" y="109" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">AddrSpace</text>
+<path d="M832,118 L1098,118" fill="none" stroke="#000000" stroke-width="1.1"/>
+<text x="845" y="137" font-size="11" text-anchor="start" fill="#000000">asid : u16</text>
+<text x="845" y="156" font-size="11" text-anchor="start" fill="#000000">ttbr : u64</text>
+<text x="845" y="175" font-size="11" text-anchor="start" fill="#000000">stack_pa : usize</text>
+<text x="845" y="194" font-size="11" text-anchor="start" fill="#000000">pages : Vec&lt;(usize, usize)&gt;</text>
+<text x="845" y="213" font-size="11" text-anchor="start" fill="#000000">regions : Vec&lt;(usize, usize, bool)&gt;</text>
+<rect x="42" y="342" width="266" height="111" fill="#FEFECE" stroke="black"/>
+<text x="175" y="358" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«enum»</text>
+<text x="175" y="375" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Wait</text>
+<path d="M42,384 L308,384" fill="none" stroke="#000000" stroke-width="1.1"/>
+<text x="55" y="403" font-size="11" text-anchor="start" fill="#000000">Child(usize), Pipe(usize, usize)</text>
+<text x="55" y="422" font-size="11" text-anchor="start" fill="#000000">Network(u64), Input, GraphicalInput</text>
+<text x="55" y="441" font-size="11" text-anchor="start" fill="#000000">Disk, DiskFree, Fs, Gpu</text>
+<rect x="437" y="342" width="266" height="92" fill="#FEFECE" stroke="black"/>
+<text x="570" y="358" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«enum»</text>
+<text x="570" y="375" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">Stream</text>
+<path d="M437,384 L703,384" fill="none" stroke="#000000" stroke-width="1.1"/>
+<text x="450" y="403" font-size="11" text-anchor="start" fill="#000000">File(OpenFile)</text>
+<text x="450" y="422" font-size="11" text-anchor="start" fill="#000000">Pipe(usize)</text>
+<rect x="832" y="342" width="266" height="92" fill="#FEFECE" stroke="black"/>
+<text x="965" y="358" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«struct»</text>
+<text x="965" y="375" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">OpenFile</text>
+<path d="M832,384 L1098,384" fill="none" stroke="#000000" stroke-width="1.1"/>
+<text x="845" y="403" font-size="11" text-anchor="start" fill="#000000">entry : NonZeroU64</text>
+<text x="845" y="422" font-size="11" text-anchor="start" fill="#000000">offset : u32</text>
+<path d="M308,151 L437,151" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="372.5" y="141" font-size="12" text-anchor="middle" fill="#000000">gestiona</text>
+<text x="429" y="168" font-size="11" text-anchor="end" fill="#000000">0..*</text>
+<path d="M703,151 L832,151" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="767.5" y="141" font-size="12" text-anchor="middle" fill="#000000">space</text>
+<text x="824" y="168" font-size="11" text-anchor="end" fill="#000000">0..1</text>
+<path d="M703,407 L832,407" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="767.5" y="397" font-size="12" text-anchor="middle" fill="#000000">File</text>
+<text x="824" y="424" font-size="11" text-anchor="end" fill="#000000">0..1</text>
+<path d="M487,244 L487,291 L175,291 L175,342" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="185" y="281" font-size="12" text-anchor="start" fill="#000000">wait</text>
+<text x="185" y="331" font-size="11" text-anchor="start" fill="#000000">0..1</text>
+<path d="M570,244 L570,291 L570,291 L570,342" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="580" y="281" font-size="12" text-anchor="start" fill="#000000">stdio</text>
+<text x="580" y="331" font-size="11" text-anchor="start" fill="#000000">0..2</text>
+<path d="M653,244 L653,291 L965,291 L965,342" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="975" y="281" font-size="12" text-anchor="start" fill="#000000">files</text>
+<text x="975" y="331" font-size="11" text-anchor="start" fill="#000000">0..16</text>
+<text x="42" y="530" font-size="12" text-anchor="start" fill="#000000" font-style="italic">vista parcial de src/sched.rs y src/vm.rs. cada tarea ocupa una sola posición del planificador a la vez.</text>
+</svg>

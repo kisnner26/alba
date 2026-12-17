@@ -4,6 +4,8 @@ alba es un sistema operativo completamente nuevo, escrito desde cero por Kisnner
 
 no es una distribución de linux, no es un fork de ningún sistema existente y no se apoya en el código de ningún otro kernel. el kernel, los drivers, el sistema de archivos, la biblioteca estándar, el shell y la interfaz gráfica se escriben desde cero, empezando por la primera instrucción que ejecuta el procesador.
 
+[ocho diagramas uml de alba](docs/diagramas/README.md) · [componentes](docs/diagramas/01-componentes.svg) · [despliegue](docs/diagramas/02-despliegue.svg)
+
 ## objetivos
 
 **prioridad máxima: eficiencia energética.** alba apunta a procesadores ARM de bajo consumo y a una autonomía de batería excepcional. cada decisión se evalúa primero por cuánta energía cuesta, y el rendimiento sale de la misma regla: el trabajo más rápido es el que no se hace, y el procesador más barato es el que duerme.

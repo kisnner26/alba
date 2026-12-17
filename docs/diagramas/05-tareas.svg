@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="486" viewBox="0 0 1040 486" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="1040" height="486" fill="#FFFFFF"/><defs>
+<marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#000000" stroke-width="1.2"/></marker>
+<marker id="filled" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/></marker>
+</defs>
+<rect x="8" y="8" width="1024" height="470" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M8,8 H361.12 V22 L351.12,34 H8 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="18" y="26" font-weight="bold">stm ciclo de vida de una tarea del planificador</text>
+<circle cx="58" cy="222" r="8" fill="#000000"/>
+<rect x="155" y="193" width="184" height="58" rx="14" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="247.0" y="213" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">lista</text>
+<text x="247.0" y="229" font-size="11" text-anchor="middle" fill="#000000">cola de ejecución</text>
+<rect x="473" y="193" width="184" height="58" rx="14" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="565.0" y="213" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">en ejecución</text>
+<text x="565.0" y="229" font-size="11" text-anchor="middle" fill="#000000">tarea actual</text>
+<rect x="810" y="193" width="158" height="58" rx="14" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="889.0" y="213" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">terminada</text>
+<text x="889.0" y="229" font-size="11" text-anchor="middle" fill="#000000">cola de zombis</text>
+<rect x="381" y="59" width="178" height="58" rx="14" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="470.0" y="79" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">dormida</text>
+<text x="470.0" y="95" font-size="11" text-anchor="middle" fill="#000000">espera con plazo</text>
+<rect x="381" y="335" width="178" height="58" rx="14" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<text x="470.0" y="355" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">bloqueada</text>
+<text x="470.0" y="371" font-size="11" text-anchor="middle" fill="#000000">espera de un evento</text>
+<path d="M66,222 L155,222" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="91.1" y="201" width="37.8" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="110" y="213" font-size="12" text-anchor="middle" fill="#000000">crear</text>
+<path d="M339,207 L473,207" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="374.4" y="186" width="63.2" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="406" y="198" font-size="12" text-anchor="middle" fill="#000000">despachar</text>
+<path d="M473,237 L339,237" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="348.9" y="245" width="114.1" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="406" y="257" font-size="12" text-anchor="middle" fill="#000000">ceder o desalojar</text>
+<path d="M592,193 L592,88 L559,88" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="604.0" y="131" width="152.3" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="604" y="143" font-size="12" text-anchor="start" fill="#000000">dormir o esperar la red</text>
+<path d="M381,88 L247,88 L247,193" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="25.5" y="133" width="209.5" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="235" y="145" font-size="12" text-anchor="end" fill="#000000">plazo vencido o respuesta de red</text>
+<path d="M592,251 L592,364 L559,364" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="604.0" y="298" width="247.7" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="604" y="310" font-size="12" text-anchor="start" fill="#000000">esperar entrada, disco, tubería o hijo</text>
+<path d="M381,364 L247,364 L247,251" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="120.9" y="298" width="114.1" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="235" y="310" font-size="12" text-anchor="end" fill="#000000">evento disponible</text>
+<path d="M657,222 L810,222" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="664.2" y="201" width="139.6" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="734" y="213" font-size="12" text-anchor="middle" fill="#000000">salir o fallar en el0</text>
+<circle cx="889" cy="364" r="10" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<circle cx="889" cy="364" r="6" fill="#000000"/>
+<path d="M889,251 L889,354" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#filled)"/>
+<rect x="902.0" y="298" width="107.8" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="902" y="310" font-size="12" text-anchor="start" fill="#000000">liberar recursos</text>
+<text x="50" y="448" font-size="11" text-anchor="start" fill="#000000" font-style="italic">si no hay otra tarea lista al ceder, la actual continúa. la tarea de reposo queda fuera de la rotación.</text>
+</svg>

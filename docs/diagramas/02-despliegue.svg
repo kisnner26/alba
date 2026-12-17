@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="500" viewBox="0 0 1130 500" font-family="Arial, Helvetica, sans-serif" font-size="12"><rect width="1130" height="500" fill="#FFFFFF"/><defs>
+<marker id="open" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#000000" stroke-width="1.2"/></marker>
+<marker id="filled" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="tri" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/></marker>
+</defs>
+<rect x="8" y="8" width="1114" height="484" fill="none" stroke="#000000" stroke-width="1.2"/>
+<path d="M8,8 H375.03999999999996 V22 L365.03999999999996,34 H8 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="18" y="26" font-weight="bold">deployment despliegue previsto de alba en la dell</text>
+<path d="M48,92 L58,82 H284 V196 L274,206 H48 Z" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<path d="M48,92 H274 L284,82 M274,92 V206" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="161.0" y="112" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«device»</text>
+<text x="161.0" y="128" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">dell g15 5515</text>
+<text x="161.0" y="144" font-size="11" text-anchor="middle" fill="#000000">windows x86-64</text>
+<text x="161.0" y="158" font-size="11" text-anchor="middle" fill="#000000">«artifact» iniciar-alba.cmd</text>
+<text x="161.0" y="172" font-size="11" text-anchor="middle" fill="#000000">«artifact» alba.log</text>
+<path d="M48,310 L58,300 H284 V400 L274,410 H48 Z" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<path d="M48,310 H274 L284,300 M274,310 V410" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="161.0" y="330" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«device»</text>
+<text x="161.0" y="346" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">memoria usb</text>
+<text x="161.0" y="362" font-size="11" text-anchor="middle" fill="#000000">«artifact» alba.bin</text>
+<text x="161.0" y="376" font-size="11" text-anchor="middle" fill="#000000">«artifact» alba-disk.img</text>
+<path d="M420,92 L430,82 H682 V196 L672,206 H420 Z" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<path d="M420,92 H672 L682,82 M672,92 V206" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="546.0" y="112" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«execution environment»</text>
+<text x="546.0" y="128" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">qemu · máquina virt</text>
+<text x="546.0" y="144" font-size="11" text-anchor="middle" fill="#000000">cortex-a72 emulado · 128 mib</text>
+<text x="546.0" y="158" font-size="11" text-anchor="middle" fill="#000000">alba arm64 · consola y escritorio</text>
+<text x="546.0" y="172" font-size="11" text-anchor="middle" fill="#000000">virtio · disco, gráficos, entrada y red</text>
+<path d="M420,310 L430,300 H682 V400 L672,410 H420 Z" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<path d="M420,310 H672 L682,300 M672,310 V410" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="546.0" y="330" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«execution environment»</text>
+<text x="546.0" y="346" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">lector opcional en windows</text>
+<text x="546.0" y="362" font-size="11" text-anchor="middle" fill="#000000">«artifact» lector.py · python 3</text>
+<text x="546.0" y="376" font-size="11" text-anchor="middle" fill="#000000">127.0.0.1:8080 · valida el certificado</text>
+<path d="M844,92 L854,82 H1082 V196 L1072,206 H844 Z" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<path d="M844,92 H1072 L1082,82 M1072,92 V206" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="958.0" y="112" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«execution environment»</text>
+<text x="958.0" y="128" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">resolvedor de qemu</text>
+<text x="958.0" y="144" font-size="11" text-anchor="middle" fill="#000000">10.0.2.3 · red de usuario</text>
+<text x="958.0" y="158" font-size="11" text-anchor="middle" fill="#000000">usa el resolvedor del anfitrión</text>
+<path d="M844,310 L854,300 H1082 V400 L1072,410 H844 Z" fill="#FEFECE" stroke="#000000" stroke-width="1.2"/>
+<path d="M844,310 H1072 L1082,300 M1072,310 V410" fill="none" stroke="#000000" stroke-width="1.2"/>
+<text x="958.0" y="330" font-size="12" text-anchor="middle" fill="#000000" font-style="italic">«external system»</text>
+<text x="958.0" y="346" font-size="12" text-anchor="middle" fill="#000000" font-weight="bold">servidor web público</text>
+<text x="958.0" y="362" font-size="11" text-anchor="middle" fill="#000000">http directo desde alba</text>
+<text x="958.0" y="376" font-size="11" text-anchor="middle" fill="#000000">https mediante el lector</text>
+<path d="M284,149 L420,149" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<rect x="329.9" y="128" width="44.2" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="352" y="140" font-size="12" text-anchor="middle" fill="#000000">inicia</text>
+<path d="M284,352 L350,352 L350,186 L420,186" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<rect x="302.5" y="253" width="95.0" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="350" y="265" font-size="12" text-anchor="middle" fill="#000000">imagen y disco</text>
+<path d="M682,149 L844,149" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<rect x="721.8" y="128" width="82.3" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="763" y="140" font-size="12" text-anchor="middle" fill="#000000">dns · udp 53</text>
+<path d="M682,186 L764,186 L764,331 L844,331" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<rect x="719.7" y="240" width="88.7" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="764" y="252" font-size="12" text-anchor="middle" fill="#000000">http · tcp 80</text>
+<path d="M546,206 L546,300" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<rect x="501.7" y="236" width="88.7" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="546" y="248" font-size="12" text-anchor="middle" fill="#000000">10.0.2.2:8080</text>
+<rect x="511.2" y="254" width="69.6" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="546" y="266" font-size="12" text-anchor="middle" fill="#000000">sin cifrar</text>
+<path d="M682,383 L844,383" fill="none" stroke="#000000" stroke-width="1.1" marker-end="url(#open)"/>
+<rect x="712.3" y="362" width="101.4" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="763" y="374" font-size="12" text-anchor="middle" fill="#000000">https · tcp 443</text>
+<text x="48" y="462" font-size="11" text-anchor="start" fill="#000000" font-style="italic">pruebas realizadas en qemu sobre macos. falta validar el lanzador en la dell con windows.</text>
+</svg>
