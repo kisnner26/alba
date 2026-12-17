@@ -1,5 +1,8 @@
 alba v0.1 | prueba en la dell con qemu
 
+para youtube en windows 11 consulta la guia con pasos para codex:
+https://github.com/kisnner26/alba/blob/v0.1.0-preview.2/docs/dell.md
+
 1. instala qemu para windows de 64 bits: https://www.qemu.org/download/#windows
 2. descomprime el zip completo en una carpeta donde puedas escribir.
 3. abre iniciar-alba.cmd con doble clic. se crea alba-disk.img la primera vez.
@@ -26,6 +29,17 @@ el comando o accion que causo el problema. si qemu falla antes de
 iniciar el kernel, copia tambien el mensaje de la ventana de consola.
 
 la dell x86-64 emula un equipo arm64 con tcg. se necesita qemu instalado.
+
+youtube asistido por edge, solo para videos publicos
+
+1. usa una carpeta nueva, edge y python x64 con el lanzador py.
+2. ejecuta preparar-video.cmd una vez para instalar playwright y pillow.
+3. abre youtube.cmd y pega https://www.youtube.com/watch?v=jNQXAC9IVRw
+4. en la ventana de edge, atiende los avisos y pulsa reproducir.
+5. en la ventana grafica de alba pulsa f5, o fn+f5. espacio pausa o reanuda.
+   esc vuelve al escritorio. edge reproduce el sonido y puede seguir sonando.
+6. cierra el puente con ctrl+c al terminar. evita iniciar sesion.
+   el puerto 8081 solo escucha en el equipo local, sin autenticacion.
 
 lectura web de prueba
 

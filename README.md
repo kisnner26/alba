@@ -1,5 +1,9 @@
 # alba
 
+**[descargar alba para windows 11 y qemu](https://github.com/kisnner26/alba/releases/download/v0.1.0-preview.2/alba-v0.1-windows-qemu.zip)** · [probar youtube con codex en la dell](docs/dell.md)
+
+la versión de prueba permite ver vídeos de youtube en el escritorio de alba con f5. edge en windows se encarga de la navegación, la decodificación y el sonido.
+
 alba es un sistema operativo completamente nuevo, escrito desde cero por Kisnner.
 
 no es una distribución de linux, no es un fork de ningún sistema existente y no se apoya en el código de ningún otro kernel. el kernel, los drivers, el sistema de archivos, la biblioteca estándar, el shell y la interfaz gráfica se escriben desde cero, empezando por la primera instrucción que ejecuta el procesador.
@@ -229,7 +233,7 @@ consulta [límites de red](ENGINEERING_REPORT.md#transporte-web).
 
 ### probar el paquete v0.1 en windows con qemu
 
-`make windows` genera `target/alba-v0.1-windows-qemu.zip`. instala
+[guía de instalación y vídeo asistido](docs/dell.md). `make windows` genera `target/alba-v0.1-windows-qemu.zip`. instala
 [qemu de 64 bits](https://www.qemu.org/download/#windows), extrae todo
 en una carpeta escribible y abre `iniciar-alba.cmd`. el lanzador elige
 sdl o gtk cuando están disponibles y admite `--console` para usar solo
