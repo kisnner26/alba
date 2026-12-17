@@ -1,5 +1,9 @@
 # alba
 
+[ver las 11 capturas del escritorio, las notas y el visor de vídeo](docs/capturas/)
+
+![alba reproduciendo Me at the zoo en QEMU](docs/capturas/video2.png)
+
 **[descargar alba para windows 11 y qemu](https://github.com/kisnner26/alba/releases/download/v0.1.0-preview.2/alba-v0.1-windows-qemu.zip)** · [probar youtube con codex en la dell](docs/dell.md)
 
 la versión de prueba permite ver vídeos de youtube en el escritorio de alba con f5. edge en windows se encarga de la navegación, la decodificación y el sonido.
