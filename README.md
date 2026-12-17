@@ -39,18 +39,18 @@ pendiente para bajar más el consumo, en orden de impacto:
 
 ## recursos
 
-revisión `dba0f08` medida con `tools/medir.sh` en qemu 11.1.3, máquina `virt`,
+revisión `0dbf263` medida con `tools/medir.sh` en qemu 11.1.3, máquina `virt`,
 cortex-a72, tcg con `-icount shift=0,sleep=on`, 128 mib y consola serie.
 
 | métrica | medida |
 |---------|--------|
-| imagen plana del kernel | 62.240 bytes |
-| disco mínimo de la imagen actual | 131.072 bytes |
+| imagen plana del kernel | 62.248 bytes |
+| disco mínimo de la imagen actual | 143.872 bytes |
 | ram reservada u ocupada al llegar a la shell | 1.974.272 bytes |
 | páginas propias de la shell | 7 de kernel y 5 de usuario |
-| arranque hasta la entrada a la shell | 2.320 µs |
-| lanzar y esperar `echo`, primera ejecución | 34 µs |
-| lanzar y esperar `echo`, segunda ejecución | 30 µs |
+| arranque hasta la entrada a la shell | 456 µs |
+| lanzar y esperar `echo`, primera ejecución | 36 µs |
+| lanzar y esperar `echo`, segunda ejecución | 31 µs |
 | interrupciones de temporizador en un segundo de reposo | 0 |
 
 el arranque y el lanzamiento se miden con el contador físico del huésped
@@ -211,7 +211,19 @@ el paquete de windows ya configura el adaptador. si inicias qemu a mano,
 añade `-netdev user,id=albanet -device virtio-net-device,netdev=albanet`
 con virtio moderno. en la consola serie, `red` comprueba la puerta de enlace
 por arp y `dns example.org` consulta una dirección ipv4. requiere que el
-anfitrión pueda resolver el dominio. aún faltan tcp, https y navegación web.
+anfitrión pueda resolver el dominio.
+
+`web example.org /` envía un get http/1.0 desde alba y muestra la respuesta
+sin cifrar en la consola serie. para leer páginas públicas por https,
+inicia el auxiliar opcional desde la carpeta extraída con python 3.11 o
+posterior en windows, por ejemplo `py -3 lector.py example.org`. después
+escribe `web https://example.org/` en alba. los nombres autorizados se
+indican al iniciar el auxiliar. termina con ctrl+c en el anfitrión.
+
+**el anfitrión termina tls.** el salto local viaja en claro. evita datos
+privados, credenciales y sesiones. la consola queda registrada en `alba.log`.
+usa una carpeta nueva para que se cree un disco con los programas actuales.
+consulta [límites de red](ENGINEERING_REPORT.md#transporte-web).
 
 ### probar el paquete v0.1 en windows con qemu
 

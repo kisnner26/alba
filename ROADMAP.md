@@ -1,19 +1,19 @@
 # hoja de ruta de alba
 
-referencia funcional `dba0f08`. [medidas y límites](ENGINEERING_REPORT.md). cada fila se cierra al reproducir el criterio indicado. conservar la independencia del núcleo y los presupuestos de `tests/presupuestos.txt`.
+referencia funcional `0dbf263`. [medidas y límites](ENGINEERING_REPORT.md). cada fila se cierra al reproducir el criterio indicado. conservar la independencia del núcleo y los presupuestos de `tests/presupuestos.txt`.
 
 | prioridad y área | estado y dependencia | criterio para la siguiente entrega |
 |---|---|---|
-| 0 · dell | paquete validado en macos. falta windows x86-64 con qemu | ejecutar el lanzador desde una usb, probar teclado, arrastre, notas tras reinicio, `red` y `dns example.org`. registrar versión de qemu, salida serie y tiempos |
+| 0 · dell | paquete validado en macos. falta windows x86-64 con qemu | ejecutar el lanzador desde una usb, probar teclado, arrastre, notas tras reinicio, `red` y `dns example.org`. probar también ambos modos de `web`. registrar versión de qemu, salida serie y tiempos |
 | 0 · estabilidad | 16 pruebas automatizadas. falta resistencia extendida en esta revisión | repetir `make soak` durante 30 minutos, conservar logs y comprobar páginas libres antes y después |
-| 1 · red | arp y dns ipv4 con plazo. una operación en vuelo | separar consultas por proceso, probar cancelación, dos clientes y respuestas fuera de orden. luego tcp con retransmisión y cierre, y tls con reloj, entropía y validación de certificados |
+| 1 · red | arp, dns ipv4 y cliente tcp limitado a un flujo | separar consultas por proceso, probar cancelación, dos clientes y respuestas fuera de orden. ampliar el control de flujo, validar cierre simultáneo y retransmisiones prolongadas. para tls nativo hacen falta reloj civil fiable, entropía, raíces de confianza y validación de nombres y cadenas |
 | 1 · aislamiento | el0, espacios por proceso y wx mutuamente excluyentes. falta revisar invariantes del asignador y dma | comprobar alineaciones, agotamiento, liberación al salir y límites de llamadas. revisar cada uso de `unsafe` antes de ampliar concurrencia |
 | 1 · memoria y planificación | un núcleo, asignación anticipada. falta medir presión | perfilar reserva y uso por zona, acotar barridos de durmientes y probar equidad. evaluar memoria compartida, demanda y copia al escribir con cargas idénticas |
 | 1 · albafs | v2 plano, dos bancos. falta integridad del contenido | verificador fuera de línea y pruebas de escrituras perdidas y reordenadas. diseñar migración reversible antes de añadir jerarquía, permisos, metadatos y reparación |
 | 2 · experiencia gráfica | panel único, dock, edición de notas y consola serie | abrir y recorrer archivos, conectar terminal a procesos, persistir fondo y ajustes. verificar foco, teclado sin ratón, contraste y regiones sucias por captura |
 | 2 · hardware y audio | dispositivos virtuales parciales | exponer solo dispositivos enumerados. probar reproducción pcm, pausa sin despertares y recuperación de búfer antes de crear el reproductor |
 | 2 · aplicaciones | elf nativo, biblioteca mínima. falta abi estable | congelar contratos y errores, sdk de ejemplo, wasm con permisos explícitos, cuotas y pruebas de aislamiento. después empaquetado, actualizaciones firmadas y reversión |
-| 2 · web | pendiente de red segura, fuentes, compositor y compatibilidad de aplicaciones | validar navegación https y certificados inválidos antes de evaluar motores. vídeo requiere además decodificación y sincronía con audio |
+| 2 · web | lectura http en consola y texto https por auxiliar local | probar tls dentro del huésped y navegación por enlaces antes de evaluar motores. vídeo requiere además decodificación y sincronía con audio |
 | 3 · smp | bloqueado por estado global y exclusión local de irq | auditar propiedad, bloqueos y memoria por cpu, después psci en qemu con dos núcleos y pruebas de migración y carga |
 | 3 · energía y plataforma | espera por eventos en virt. sin placa validada | separar consola, reloj, interrupciones y arranque. elegir modelo arm64 documentado, validar serie y memoria físicas antes de regular frecuencia o reposo profundo |
 | transversal · reproducibilidad | ci de arranque y límites activos, versión de rust flotante | fijar herramientas tras comprobar dos compilaciones limpias, añadir análisis estático y prueba del paquete en ci, versionar abi y cambios de entrega |

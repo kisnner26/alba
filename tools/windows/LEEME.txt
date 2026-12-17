@@ -26,3 +26,32 @@ el comando o accion que causo el problema. si qemu falla antes de
 iniciar el kernel, copia tambien el mensaje de la ventana de consola.
 
 la dell x86-64 emula un equipo arm64 con tcg. se necesita qemu instalado.
+
+lectura web de prueba
+
+usa la consola serie de qemu, donde aparece alba>. para ver una respuesta
+http con cabeceras y codigo fuente, escribe en alba:
+
+    web example.org /
+
+para leer texto de paginas https publicas necesitas python 3.11 o posterior
+en windows. abre powershell en esta carpeta y ejecuta:
+
+    py -3 lector.py example.org
+
+si no tienes el lanzador py pero si python, usa python lector.py example.org.
+espera a que se anuncie el lector y deja powershell abierto. en alba escribe:
+
+    web https://example.org/
+
+el lector permite solo los dominios que escribas al iniciarlo, separados
+por espacios. usa ctrl+c en powershell para cerrarlo. si cambia la carpeta
+de alba, abre una consola nueva en la carpeta correcta.
+
+el anfitrion verifica el certificado. entre la maquina virtual y el lector
+local los datos viajan en claro. usa solo contenido publico. evita claves,
+cuentas y datos privados. no hay javascript, formularios, video ni cookies.
+las direcciones y el texto pueden quedar en alba.log.
+
+usa una carpeta nueva para esta version. un alba-disk.img anterior contiene
+las aplicaciones viejas. conserva la carpeta anterior para no perder notas.
