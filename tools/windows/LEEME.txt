@@ -6,7 +6,9 @@ alba v0.1 | prueba en la dell con qemu
 4. en el escritorio, mueve el puntero, pulsa el dock y arrastra el panel.
 5. pulsa f3 para abrir notas.txt. escribe algo, guarda con f4 y sal con esc.
 6. en la consola de qemu, prueba help, ls, cat notas.txt, ps y uptime.
-7. cierra con ctrl+a y luego x en la consola. abre iniciar-alba.cmd otra vez
+7. prueba red y dns example.org en la consola. dns requiere un resolvedor
+   accesible en windows. esta version aun no incluye navegador.
+8. cierra con ctrl+a y luego x en la consola. abre iniciar-alba.cmd otra vez
    y comprueba que cat notas.txt conserva el texto.
 
 qemu elige su ventana sdl si esta disponible, o gtk. si no tiene esos

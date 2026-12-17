@@ -35,22 +35,22 @@ pendiente para bajar más el consumo, en orden de impacto:
 2. escalado de frecuencia y voltaje en hardware real, con política de "correr rápido y dormir" (race to idle)
 3. agrupar temporizadores cercanos para despertar una vez en lugar de varias
 4. pantalla: redibujar solo las regiones que cambian y apagar la GPU cuando nada se mueve
-5. herramienta de contabilidad de despertares por proceso
+5. ampliar los contadores de `ps` con la causa de cada despertar
 
 ## recursos
 
-línea base medida con `tools/medir.sh` en qemu 11.1.3, máquina `virt`,
+revisión `dba0f08` medida con `tools/medir.sh` en qemu 11.1.3, máquina `virt`,
 cortex-a72, tcg con `-icount shift=0,sleep=on`, 128 mib y consola serie.
 
 | métrica | medida |
 |---------|--------|
-| imagen plana del kernel | 61.664 bytes |
-| disco mínimo de la imagen actual | 225.280 bytes |
+| imagen plana del kernel | 62.240 bytes |
+| disco mínimo de la imagen actual | 131.072 bytes |
 | ram reservada u ocupada al llegar a la shell | 1.974.272 bytes |
-| páginas propias de la shell | 7 de kernel y 6 de usuario |
-| arranque hasta la entrada a la shell | 2.352 µs |
-| lanzar y esperar `echo`, primera ejecución | 45 µs |
-| lanzar y esperar `echo`, segunda ejecución | 37 µs |
+| páginas propias de la shell | 7 de kernel y 5 de usuario |
+| arranque hasta la entrada a la shell | 2.320 µs |
+| lanzar y esperar `echo`, primera ejecución | 34 µs |
+| lanzar y esperar `echo`, segunda ejecución | 30 µs |
 | interrupciones de temporizador en un segundo de reposo | 0 |
 
 el arranque y el lanzamiento se miden con el contador físico del huésped
@@ -87,12 +87,12 @@ versión 0.0.1. corre en aarch64 sobre la máquina `virt` de QEMU.
 | etapa | contenido | estado |
 |-------|-----------|--------|
 | 1 | arranque en ensamblador, linker script, UART PL011, handler de pánico | listo |
-| 2 | vectores de excepciones EL1, GICv2, temporizador genérico a 10 Hz | listo |
+| 2 | vectores de excepciones EL1, GICv2, temporizador bajo demanda con plazos de 100 ms | listo |
 | 3 | MMU con cachés, gestor de páginas físicas, heap del kernel | listo |
 | 4 | tareas del kernel, planificador round-robin con apropiación, sleep, exit | listo |
 | 5 | modo usuario (EL0), llamadas al sistema, aislamiento de memoria kernel/usuario | listo |
 | 6 | memoria fina: W^X con páginas de 4 KiB, RAM leída del DTB, espacios de direcciones por proceso y cargador de imagen | listo |
-| 7 | virtio-blk, sistema de archivos propio (albafs), ejecutables ELF, consola y shell | en curso: disco por interrupciones, albafs de lectura, `exec`/`wait` con argumentos, consola y shell listos |
+| 7 | virtio-blk, sistema de archivos propio (albafs), ejecutables ELF, consola y shell | en curso: disco por interrupciones, albafs v2 de lectura y escritura, `exec`/`wait` con argumentos, consola y shell listos |
 | 8 | energía: kernel sin tics, idle con `wfi`, sin sondeo | en curso: sin tics y sin sondeo listos; faltan los puntos de la lista de pendientes |
 
 salida actual al arrancar:
@@ -154,18 +154,8 @@ limitaciones conocidas, a resolver en las próximas etapas:
 
 ## hoja de ruta
 
-1. arranque y UART (listo)
-2. excepciones, GIC y temporizador (listo)
-3. memoria física, MMU y heap (listo)
-4. tareas, planificador y cambio de contexto (listo)
-5. modo usuario (EL0) y llamadas al sistema (listo)
-6. memoria fina: W^X, lectura del DTB, espacio de direcciones por proceso y cargador (listo)
-7. drivers virtio: disco (listo), red, teclado y ratón; sistema de archivos propio (albafs de lectura, listo; escritura y carga de ejecutables, pendiente)
-8. shell, biblioteca estándar propia y programas de usuario
-9. GPU virtio, framebuffer, compositor y escritorio estilo macOS
-10. multinúcleo (SMP)
-11. bootloader propio y hardware real (raspberry pi)
-12. compilador y herramientas propias para que alba se construya a sí mismo
+consulta la [hoja de ruta](ROADMAP.md) y el [informe técnico](ENGINEERING_REPORT.md)
+para ver dependencias, pruebas, mediciones y límites de la revisión.
 
 ## compilar y ejecutar
 
@@ -215,6 +205,14 @@ registros de diagnóstico. con el framebuffer activo y la cola de la gpu
 libre, el fallo también aparece en pantalla. `make soak` ejecuta la prueba
 opcional de resistencia durante 30 minutos.
 
+### red en qemu
+
+el paquete de windows ya configura el adaptador. si inicias qemu a mano,
+añade `-netdev user,id=albanet -device virtio-net-device,netdev=albanet`
+con virtio moderno. en la consola serie, `red` comprueba la puerta de enlace
+por arp y `dns example.org` consulta una dirección ipv4. requiere que el
+anfitrión pueda resolver el dominio. aún faltan tcp, https y navegación web.
+
 ### probar el paquete v0.1 en windows con qemu
 
 `make windows` genera `target/alba-v0.1-windows-qemu.zip`. instala
@@ -229,7 +227,7 @@ con la copia de fábrica. se pierde el contenido guardado en alba al
 restaurar. `LEEME.txt` incluye el recorrido de prueba y qué adjuntar
 si aparece un fallo.
 
-`./tests/package.sh` comprueba el zip extraído en qemu. en macos arm64,
+`./tests/package.sh` comprueba el zip extraído en qemu. en una versión anterior en macos arm64,
 con qemu 11.1.3, tcg y salida sin ventana, se midieron **0,043–0,065 s** hasta la shell y
 **0,057 s** hasta el escritorio. se midió con reloj de pared desde el
 lanzamiento de qemu hasta la salida serie correspondiente. queda por
