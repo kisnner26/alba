@@ -117,7 +117,7 @@ pub fn irq(id: u32) -> bool {
     true
 }
 
-pub fn read() -> Option<u64> {
+pub fn read(block: bool) -> Option<u64> {
     crate::gpu::framebuffer()?;
     let g = irq::save();
     let value = loop {
@@ -130,6 +130,9 @@ pub fn read() -> Option<u64> {
             s.read = (s.read + 1) % BUFFER;
             s.len -= 1;
             break Some(event);
+        }
+        if !block {
+            break None;
         }
         sched::wait_graphical_input();
     };

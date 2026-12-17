@@ -83,7 +83,27 @@ def check(kernel, disk, mode="normal"):
 
                         execute("qmp_capabilities")
                         execute("screendump", {"filename": str(image)})
-                        if mode != "panic":
+                        if mode == "video":
+                            def key(code):
+                                execute("input-send-event", {"events": [
+                                    {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": code}}}
+                                    for down in (True, False)
+                                ]})
+                            key("f5")
+                            expect("video: listo")
+                            execute("screendump", {"filename": str(image)})
+                            first = image.read_bytes()
+                            key("spc")
+                            for _ in range(40):
+                                time.sleep(0.1)
+                                execute("screendump", {"filename": str(image)})
+                                if image.read_bytes() != first:
+                                    break
+                            else:
+                                raise SystemExit("no cambia el fotograma")
+                            key("esc")
+                            expect("video: fin")
+                        elif mode != "panic":
                             events = [
                                 {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": "a"}}}
                                 for down in (True, False)
@@ -151,6 +171,11 @@ def check(kernel, disk, mode="normal"):
                 raise SystemExit("la captura no reflejó la pantalla de fallo")
             if pixels[width * 80 * 3:width * 150 * 3].count(bytes.fromhex("f1f2f6")) < 5:
                 raise SystemExit("la pantalla de fallo no mostró texto")
+            return
+        if mode == "video":
+            center = (width * (height // 2) + width // 2) * 3
+            if pixels[center:center + 3] != bytes.fromhex("00fc00"):
+                raise SystemExit("color incorrecto tras la pausa")
             return
         dot = (15 * width + 22) * 3
         if pixels[:3] != bytes.fromhex("271522") or pixels[dot:dot + 3] != bytes.fromhex("ff995e"):

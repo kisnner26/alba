@@ -316,3 +316,7 @@ python3 tests/dns.py "$KERNEL" "$DISK"
 
 # --- 17. el disco de resistencia incluye nettest, ausente en la entrega ---
 python3 tests/dns.py "$KERNEL" target/alba-soak.img parallel
+
+# --- 18. el visor opcional usa el mismo kernel, con un disco independiente ---
+ALBA_FEATURES=video ./tools/mkdisk.sh target/alba-video-test.img >/dev/null
+python3 -B tests/video.py "$KERNEL" target/alba-video-test.img

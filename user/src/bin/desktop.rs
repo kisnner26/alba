@@ -5,6 +5,9 @@
 #[path = "../gfx.rs"]
 mod gfx;
 use gfx::Canvas;
+#[cfg(feature = "video")]
+#[path = "../video.rs"]
+mod video;
 
 #[no_mangle]
 pub extern "C" fn _start() -> ! {
@@ -99,6 +102,22 @@ fn interact(c: &mut Canvas<'_>) {
                     panel = "error al guardar";
                 }
                 redraw = true;
+            }
+            #[cfg(feature = "video")]
+            (1, 63) if val == 1 && !notes => {
+                panel = video::show(c).unwrap_or_else(|error| {
+                    alba::println!("video: {}", error);
+                    "revise el puente de video"
+                });
+                alba::syscall(33, 0, 0, 0, 0);
+                drag = false;
+                pressed = false;
+                shift = false;
+                cursor = false;
+                scene(c);
+                window(c, window_x, window_y, panel, &keys[..key_len], false);
+                flush(0, 0, width, height);
+                alba::println!("video: fin");
             }
             (1, 272) => {
                 pressed = val != 0;
@@ -328,6 +347,8 @@ fn scene(c: &mut Canvas<'_>) {
     landscape(c, 0, 0, w, h);
     c.rounded(0, 0, w, 32, 0, 0x271522);
     c.text(36, 8, "alba", 2, WHITE);
+    #[cfg(feature = "video")]
+    c.text(106, 12, "f5  video", 1, PEACH);
     c.text(w - 154, 12, "f2  teclado    f3  notas", 1, WHITE);
     let x = (w - 188) / 2;
     let y = h - 82;

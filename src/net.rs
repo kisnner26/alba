@@ -161,7 +161,7 @@ impl Device {
         let (proto, dst, port, flags, header, payload) = if tcp {
             let flags = *data.get(8)?;
             if !(9..=449).contains(&data.len())
-                || !matches!(peer as u16, 80 | 443 | 8080)
+                || (!matches!(peer as u16, 80 | 443 | 8080) && peer != (0x0a000202 << 16 | 8081))
                 || peer >> 48 != 0
                 || !matches!(flags, 2 | 16 | 17 | 24)
                 || (token == 0 && flags != 2)

@@ -10,7 +10,7 @@ TARGET=aarch64-unknown-none-softfloat
 
 # los programas se enlazan con su propio mapa de memoria (user/user.ld)
 (cd user && RUSTFLAGS="-C link-arg=-Tuser.ld -C link-arg=-zmax-page-size=16" \
-  cargo build --release --target "$TARGET")
+  cargo build --release --target "$TARGET" --features "${ALBA_FEATURES:-}")
 
 rm -rf "$STAGE"
 mkdir -p "$STAGE"

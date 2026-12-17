@@ -65,6 +65,9 @@ path = "src/bin/uno.rs"
 name = "cmp"
 path = "src/bin/cmp.rs"
 
+[features]
+video = []
+
 [profile.dev]
 panic = "abort"
 
