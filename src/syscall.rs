@@ -67,6 +67,8 @@ pub fn dispatch(nr: u64, a: [u64; 5]) -> u64 {
         26 => rename(a[0], a[1], a[2], a[3]).map_or(ERR, |_| 0),
         27 => exec_io(a[0], a[1]),
         28 => pipeline(a[0], a[1], a[2], a[3]).unwrap_or(ERR),
+        // 0 inicia una consulta arp; su identificador permite leer el resultado.
+        29 => crate::net::gateway(a[0]).unwrap_or(ERR),
         _ => ERR,
     }
 }

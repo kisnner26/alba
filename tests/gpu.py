@@ -25,6 +25,7 @@ def check(kernel, disk, mode="normal"):
             "-drive", f"file={writable},if=none,format=raw,id=hd0",
             "-device", "virtio-blk-device,drive=hd0", "-device", "virtio-gpu-device",
             "-device", "virtio-keyboard-device", "-device", "virtio-tablet-device",
+            "-netdev", "user,id=albanet", "-device", "virtio-net-device,netdev=albanet",
             "-kernel", kernel,
         ]
         start = time.perf_counter()
@@ -125,6 +126,11 @@ def check(kernel, disk, mode="normal"):
                             qemu.stdin.write("cat notas.txt\necho fin\n")
                             qemu.stdin.flush()
                             expect(r"galalba>")
+                            # dos consultas obligan a reutilizar ambas colas.
+                            qemu.stdin.write("red\nred\n")
+                            qemu.stdin.flush()
+                            for _ in range(2):
+                                expect(r"red: puerta de enlace 10\.0\.2\.2 responde por arp")
                         execute("quit")
                 if qemu.wait(timeout=5) != 0:
                     raise SystemExit("qemu no cerró limpiamente")

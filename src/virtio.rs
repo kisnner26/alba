@@ -56,6 +56,13 @@ impl Mmio {
     /// prepara una cola dividida para un dispositivo sin características específicas.
     #[inline(never)]
     pub fn event_queue(self, page: usize, len: u32, avail: usize, used: usize) -> Option<u32> {
+        let ready = self.negotiate(0)?;
+        self.queue(0, page, len, avail, used)?;
+        Some(ready)
+    }
+
+    #[inline(never)]
+    pub fn negotiate(self, features: u32) -> Option<u32> {
         self.write(STATUS, 0);
         let driver = ST_ACKNOWLEDGE | ST_DRIVER;
         self.write(STATUS, ST_ACKNOWLEDGE);
@@ -65,13 +72,23 @@ impl Mmio {
             self.write(STATUS, ST_FAILED);
             return None;
         }
+        self.write(DEVICE_FEATURES_SEL, 0);
+        if self.read(DEVICE_FEATURES) & features != features {
+            self.write(STATUS, ST_FAILED);
+            return None;
+        }
         self.write(DRIVER_FEATURES_SEL, 0);
-        self.write(DRIVER_FEATURES, 0);
+        self.write(DRIVER_FEATURES, features);
         self.write(DRIVER_FEATURES_SEL, 1);
         self.write(DRIVER_FEATURES, 1);
         let ready = driver | ST_FEATURES_OK;
         self.write(STATUS, ready);
-        self.write(QUEUE_SEL, 0);
+        Some(ready)
+    }
+
+    #[inline(never)]
+    pub fn queue(self, index: u32, page: usize, len: u32, avail: usize, used: usize) -> Option<()> {
+        self.write(QUEUE_SEL, index);
         if self.read(STATUS) & ST_FEATURES_OK == 0
             || self.read(QUEUE_NUM_MAX) < len
             || self.read(QUEUE_READY) != 0
@@ -86,7 +103,7 @@ impl Mmio {
             self.write(reg + 4, (addr >> 32) as u32);
         }
         self.write(QUEUE_READY, 1);
-        Some(ready)
+        Some(())
     }
 
     /// numero de interrupcion (SPI) de esta ranura en QEMU virt: la primera ranura es la SPI 16,

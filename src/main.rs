@@ -72,6 +72,7 @@ macro_rules! println {
     }};
 }
 
+mod net;
 mod blk;
 mod cache;
 mod console;

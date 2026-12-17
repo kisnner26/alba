@@ -46,6 +46,7 @@ echo la salida serie se guarda en alba.log. para salir, pulsa ctrl+a y luego x e
     -display %DISPLAY% -chardev stdio,id=alba,mux=on,signal=off,logfile=alba.log,logappend=off ^
     -serial chardev:alba -monitor none -global virtio-mmio.force-legacy=false ^
     -drive file=alba-disk.img,if=none,format=raw,id=hd0 ^
+    -netdev user,id=albanet -device virtio-net-device,netdev=albanet ^
     -device virtio-blk-device,drive=hd0 %GRAPHICS% -kernel alba.bin
 set "RESULT=%ERRORLEVEL%"
 if "%RESULT%"=="0" (

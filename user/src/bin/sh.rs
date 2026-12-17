@@ -1,5 +1,5 @@
 //! shell de alba: lee una linea, la parte en palabras y lanza el programa del disco con ese
-//! nombre, esperando a que termine. incorporados: help, exit, top, files, mv.
+//! nombre, esperando a que termine. incorporados: help, exit, top, files, mv, red.
 
 #![no_std]
 #![no_main]
@@ -44,8 +44,22 @@ pub extern "C" fn _start() -> ! {
             "__recursos" => measure(boot_us),
             "__lanzamiento" => measure_launch(),
             "help" => {
-                println!("incorporados: help, exit, top, files, mv");
+                println!("incorporados: help, exit, top, files, mv, red");
                 println!("el resto son programas del disco: prueba ls");
+            }
+            "red" => {
+                let token = alba::syscall(29, 0, 0, 0, 0);
+                let status = if token == u64::MAX {
+                    "red: dispositivo no disponible"
+                } else {
+                    alba::sleep(2);
+                    if alba::syscall(29, token, 0, 0, 0) == 1 {
+                        "red: puerta de enlace 10.0.2.2 responde por arp"
+                    } else {
+                        "red: sin respuesta arp"
+                    }
+                };
+                alba::println!("{}", status);
             }
             "mv" => {
                 if count != 3 || alba::syscall(26,

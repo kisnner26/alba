@@ -26,7 +26,7 @@ def boot(folder, commands, marker):
         "-serial", "chardev:alba", "-monitor", "none",
         "-global", "virtio-mmio.force-legacy=false",
         "-drive", "file=alba-disk.img,if=none,format=raw,id=hd0",
-        "-device", "virtio-blk-device,drive=hd0", "-kernel", "alba.bin",
+        "-device", "virtio-blk-device,drive=hd0", "-nic", "none", "-kernel", "alba.bin",
     ]
     started = time.perf_counter()
     with subprocess.Popen(
@@ -80,6 +80,7 @@ with tempfile.TemporaryDirectory(prefix="alba paquete ") as directory:
     disk = folder / "alba-disk.img"
     before = hashlib.sha256(seed.read_bytes()).digest()
     shutil.copyfile(seed, disk)
+    boot(folder, b"red\n", rb"red: dispositivo no disponible")
     boot(folder, b"ls\ncp hola.txt persistente.txt\ncat persistente.txt\n",
          rb"^(alba> )*hola desde el disco de alba\r?$")
     boot(folder, b"cat persistente.txt\n", rb"^(alba> )*hola desde el disco de alba\r?$")
