@@ -14,15 +14,19 @@ pub extern "C" fn _start() -> ! {
         alba::exit(1);
     }
     let (w, h) = ((mode >> 32) as usize, mode as u32 as usize);
+    if w < 420 || h < 360 {
+        alba::exit(1);
+    }
     // el kernel mapea y otorga de forma exclusiva las páginas descritas por mode.
     let pixels = unsafe { core::slice::from_raw_parts_mut(addr as *mut u32, w * h) };
     let mut canvas = Canvas { pixels, w, h };
-    scene(&mut canvas, 0, 0, "archivos y consola", &[]);
+    scene(&mut canvas);
+    window(&mut canvas, 0, 0, HOME, &[], false);
     if alba::syscall(22, 0, 0, w as u64, h as u64) != 0 {
         alba::exit(1);
     }
     // comprueba que una actualización pequeña no dependa de refrescar toda la pantalla.
-    canvas.rounded(18, 11, 8, 8, 4, 0x5d95ff);
+    canvas.rounded(18, 11, 8, 8, 4, 0xff995e);
     if alba::syscall(22, 18, 11, 8, 8) != 0 {
         alba::exit(1);
     }
@@ -31,6 +35,7 @@ pub extern "C" fn _start() -> ! {
     alba::exit(0)
 }
 
+#[inline(never)]
 fn flush(x: i32, y: i32, w: i32, h: i32) -> bool {
     alba::syscall(22, x as u64, y as u64, w as u64, h as u64) == 0
 }
@@ -42,7 +47,7 @@ fn interact(c: &mut Canvas<'_>) {
     let (mut shift, mut spanish, mut pressed) = (false, false, false);
     let (mut window_x, mut window_y) = (0, 0);
     let mut drag = false;
-    let mut panel = "archivos y consola";
+    let mut panel = HOME;
     let mut redraw = false;
     let mut cursor = false;
     let mut reported = [false; 4];
@@ -70,7 +75,7 @@ fn interact(c: &mut Canvas<'_>) {
             (1, 1) if val == 1 && notes => {
                 notes = false;
                 key_len = 0;
-                panel = "archivos y consola";
+                panel = HOME;
                 redraw = true;
             }
             (1, 61) if val == 1 && !notes => {
@@ -79,7 +84,11 @@ fn interact(c: &mut Canvas<'_>) {
                     notes = false;
                     0
                 });
-                panel = if notes { "notas f4 guardar esc salir" } else { "nota no disponible" };
+                panel = if notes {
+                    "notas f4 guardar esc salir"
+                } else {
+                    "nota no disponible"
+                };
                 redraw = true;
             }
             (1, 62) if val == 1 && notes => {
@@ -96,17 +105,13 @@ fn interact(c: &mut Canvas<'_>) {
                 if !pressed {
                     drag = false;
                 }
-                let left = ((width - (width - 64).min(420)) / 2) + window_x;
+                let left = (width - 420) / 2 + window_x;
                 let top = (height - 200) / 2 - 10 + window_y;
-                if pressed && (left..left + (width - 64).min(420)).contains(&x)
-                    && (top..top + 42).contains(&y)
-                {
+                if pressed && (left..left + 420).contains(&x) && (top..top + 42).contains(&y) {
                     drag = true;
                 }
                 let dock = (width - 188) / 2;
-                if pressed && (dock..dock + 188).contains(&x)
-                    && (height - 82..height - 30).contains(&y)
-                {
+                if pressed && (dock..dock + 188).contains(&x) && (height - 82..height - 30).contains(&y) {
                     if notes {
                         continue; // conserva la sesión de edición hasta volver a abrir la nota.
                     }
@@ -132,22 +137,29 @@ fn interact(c: &mut Canvas<'_>) {
             }
             (0, 0) => {
                 let moved = x != drawn_x || y != drawn_y;
+                let old = (window_x, window_y);
                 if drag && pressed && moved {
-                    window_x = (window_x + x - drawn_x).clamp(-width / 4, width / 4);
-                    window_y = (window_y + y - drawn_y).clamp(-height / 5, height / 5);
+                    window_x = (window_x + x - drawn_x).clamp(-((width - 420) / 2), (width - 420) / 2);
+                    window_y = (window_y + y - drawn_y).clamp(142 - height / 2, height / 2 - 178);
                     report(&mut reported[3], "entrada: ventana");
                     redraw = true;
                 }
-                if redraw {
-                    scene(c, window_x, window_y, panel, &keys[..key_len]);
-                    cursor = false;
-                } else if moved && cursor {
+                if (redraw || moved) && cursor {
                     pointer(c, drawn_x, drawn_y, &mut saved, false);
                     flush(drawn_x, drawn_y, 6, 6);
                 }
+                if redraw {
+                    let left = (width - 420) / 2 + old.0.min(window_x);
+                    let top = (height - 200) / 2 - 10 + old.1.min(window_y);
+                    let w = 420 + (window_x - old.0).abs();
+                    let h = 205 + (window_y - old.1).abs();
+                    landscape(c, left, top, w, h);
+                    window(c, window_x, window_y, panel, &keys[..key_len], notes);
+                    flush(left, top, w, h);
+                }
                 if redraw || moved {
                     pointer(c, x, y, &mut saved, true);
-                    if redraw { flush(0, 0, width, height); } else { flush(x, y, 6, 6); }
+                    flush(x, y, 6, 6);
                     cursor = true;
                     drawn_x = x;
                     drawn_y = y;
@@ -162,10 +174,13 @@ fn interact(c: &mut Canvas<'_>) {
     }
 }
 
+const HOME: &str = "escritorio";
 const NOTE: &str = "notas.txt";
 
 fn load_note(keys: &mut [u8; 132]) -> Option<usize> {
-    let Some(fd) = alba::open(NOTE) else { return Some(0) };
+    let Some(fd) = alba::open(NOTE) else {
+        return Some(0);
+    };
     let mut raw = [0; 264];
     let n = alba::read(fd, &mut raw);
     let end = alba::read(fd, &mut [0; 1]);
@@ -199,9 +214,16 @@ fn save_note(keys: &[u8]) -> bool {
             len += 1;
         }
     }
-    alba::syscall(25, NOTE.as_ptr() as u64, NOTE.len() as u64, raw.as_ptr() as u64, len as u64) == 0
+    alba::syscall(
+        25,
+        NOTE.as_ptr() as u64,
+        NOTE.len() as u64,
+        raw.as_ptr() as u64,
+        len as u64,
+    ) == 0
 }
 
+#[inline(never)]
 fn report(reported: &mut bool, message: &str) {
     if !*reported {
         *reported = true;
@@ -210,12 +232,13 @@ fn report(reported: &mut bool, message: &str) {
     }
 }
 
+#[inline(never)]
 fn pointer(c: &mut Canvas<'_>, x: i32, y: i32, saved: &mut [u32; 36], draw: bool) {
     for (i, saved) in saved.iter_mut().enumerate() {
         let pos = (y as usize + i / 6) * c.w + x as usize + i % 6;
         if draw {
             *saved = c.pixels[pos];
-            c.pixels[pos] = 0x5d95ff;
+            c.pixels[pos] = 0xff995e;
         } else {
             c.pixels[pos] = *saved;
         }
@@ -225,7 +248,15 @@ fn pointer(c: &mut Canvas<'_>, x: i32, y: i32, saved: &mut [u32; 36], draw: bool
 fn key(code: u16, shift: bool, spanish: bool) -> Option<u8> {
     let letter = match code {
         2..=11 => {
-            let row = if shift { if spanish { b"!\"#$%&/()=" } else { b"!@#$%^&*()" } } else { b"1234567890" };
+            let row = if shift {
+                if spanish {
+                    b"!\"#$%&/()="
+                } else {
+                    b"!@#$%^&*()"
+                }
+            } else {
+                b"1234567890"
+            };
             return Some(row[usize::from(code - 2)]);
         }
         16..=25 => b"qwertyuiop"[usize::from(code - 16)],
@@ -236,45 +267,110 @@ fn key(code: u16, shift: bool, spanish: bool) -> Option<u8> {
         57 => b' ',
         _ => return None,
     };
-    Some(if shift { letter.to_ascii_uppercase() } else { letter })
+    Some(if shift {
+        letter.to_ascii_uppercase()
+    } else {
+        letter
+    })
 }
 
-fn scene(c: &mut Canvas<'_>, dx: i32, dy: i32, panel: &str, keys: &[u8]) {
-    let (w, h) = (c.w as i32, c.h as i32);
-    for y in 0..h {
-        let top = 12 + 14 * (h - y) as u32 / h as u32;
-        c.line(0, y, w, (top << 16) | ((top + 6) << 8) | (top + 18));
+// el cielo y las crestas se reconstruyen solo en la zona descubierta.
+// no se guarda una segunda copia del framebuffer.
+#[inline(never)]
+fn landscape(c: &mut Canvas<'_>, x: i32, y: i32, w: i32, h: i32) {
+    use gfx::mix;
+    let stride = c.w;
+    for row in y.max(0)..(y + h).min(c.h as i32) {
+        let v = row * 768 / c.h as i32;
+        let sky = mix(0x38162e, 0xff6934, v.min(320) as u32 * 4 / 5);
+        for col in x.max(0)..(x + w).min(stride as i32) {
+            let u = col * 1024 / stride as i32;
+            let d = (u - 790).pow(2) + (v - 236).pow(2);
+            let rgb = (|| {
+                // las dunas se superponen desde el primer plano para omitir las ocultas.
+                for (crest, light, shade) in [
+                    (605 + (u - 1120).pow(2) / 3400, 0x86211a, 0x160e19),
+                    (540 + (u - 80).pow(2) / 3900, 0xb93419, 0x260e1b),
+                    (444 + (u - 990).pow(2) / 4900, 0xe24b1c, 0x481322),
+                    (390 + (u - 160).pow(2) / 3600, 0xf86325, 0x701a22),
+                    (320 + (u - 860).pow(2) / 4400, 0xff9650, 0xa73526),
+                ] {
+                    if v >= crest {
+                        let depth = (v - crest) as u32;
+                        return mix(shade, light, 16384 / (64 + depth * 2));
+                    }
+                }
+                if d < 3600 {
+                    0xfff3cc
+                } else {
+                    mix(sky, 0xffcf75, 2560000 / (d as u32 + 8000))
+                }
+            })();
+            let grain = ((u * 7919 + v * 104729) as u32).wrapping_mul(0x9e3779b9);
+            c.pixels[row as usize * stride + col as usize] =
+                mix(rgb, 0x140c19, (grain ^ (grain << 13)) >> 29);
+        }
     }
-    c.rounded(0, 0, w, 32, 0, 0x171c28);
-    c.text(34, 9, "alba", 2, 0xf2f3f9);
-    c.text(w - 116, 12, "escritorio", 1, 0xa7b4cd);
+}
 
-    let pw = (w - 64).min(420);
-    let px = (w - pw) / 2 + dx;
-    let py = (h - 200) / 2 - 10 + dy;
-    c.rounded(px - 4, py + 9, pw + 8, 200, 24, 0x0b0e18);
-    c.rounded(px, py, pw, 200, 22, 0x485367);
-    c.rounded(px + 1, py + 1, pw - 2, 198, 21, 0x262e3f);
-    c.rounded(px + 1, py + 1, pw - 2, 42, 20, 0x303a4f);
-    c.text(px + 20, py + 17, "sistema", 1, 0xb0c0dd);
-    if panel.starts_with("nota") || panel == "error al guardar" {
-        c.text(px + 22, py + 65, "notas", 3, 0xf2f3f9);
+#[inline(never)]
+fn glass(c: &mut Canvas<'_>, x: i32, y: i32, w: i32, h: i32) {
+    c.rounded(x, y + 5, w, h, 24, 0x28090012);
+    c.rounded(x, y, w, h, 24, 0x38fff3df);
+    c.rounded(x + 1, y + 1, w - 2, h - 2, 23, 0xb00d0916);
+}
+
+const WHITE: u32 = 0xfff4ea;
+const PEACH: u32 = 0xffc69e;
+
+fn scene(c: &mut Canvas<'_>) {
+    let (w, h) = (c.w as i32, c.h as i32);
+    landscape(c, 0, 0, w, h);
+    c.rounded(0, 0, w, 32, 0, 0x271522);
+    c.text(36, 8, "alba", 2, WHITE);
+    c.text(w - 154, 12, "f2  teclado    f3  notas", 1, WHITE);
+    let x = (w - 188) / 2;
+    let y = h - 82;
+    glass(c, x, y, 188, 52);
+    c.rounded(x + 20, y + 18, 9, 6, 2, PEACH);
+    c.rounded(x + 20, y + 21, 17, 12, 2, WHITE);
+    c.text(x + 43, y + 22, "archivos", 1, WHITE);
+    c.rounded(x + 99, y + 13, 1, 26, 0, 0x55ffffff);
+    c.rounded(x + 110, y + 19, 16, 14, 3, WHITE);
+    c.line(x + 114, y + 28, 8, 0x281524);
+    c.text(x + 132, y + 22, "consola", 1, WHITE);
+}
+
+#[inline(never)]
+fn window(c: &mut Canvas<'_>, dx: i32, dy: i32, panel: &str, keys: &[u8], notes: bool) {
+    let x = (c.w as i32 - 420) / 2 + dx;
+    let y = (c.h as i32 - 200) / 2 - 10 + dy;
+    glass(c, x, y, 420, 200);
+    for i in 0..3 {
+        c.rounded(
+            x + 20 + i * 14,
+            y + 18,
+            8,
+            8,
+            4,
+            [0xff805b, PEACH, WHITE][i as usize],
+        );
+    }
+    c.text(x + 370, y + 18, "arm64", 1, PEACH);
+    c.line(x + 18, y + 43, 384, 0x25ffffff);
+    if notes {
+        c.text(x + 24, y + 60, "notas", 3, WHITE);
         for (row, line) in keys.chunks(44).enumerate() {
-            c.bytes(px + 23, py + 101 + row as i32 * 10, line, 1, 0x8cabef);
+            c.bytes(x + 24, y + 96 + row as i32 * 15, line, 1, WHITE);
         }
     } else {
-        c.text(px + 22, py + 69, "alba", 6, 0xf2f3f9);
-        c.bytes(px + 24, py + 174, if keys.is_empty() { b"aarch64" } else { keys }, 1, 0x8cabef);
+        c.text(x + 24, y + 63, "alba", 7, WHITE);
+        c.rounded(x + 326, y + 73, 48, 48, 24, PEACH);
+        for i in 0..4 {
+            c.line(x + 318, y + 99 + i * 6, 64, 0x451923);
+        }
+        c.bytes(x + 26, y + 133, keys, 1, PEACH);
     }
-    c.text(px + 23, py + 134, panel, 1, 0xb0c0dd);
-    c.rounded(px + 24, py + 156, pw - 48, 2, 1, 0x3d4a63);
-
-    let dock_x = (w - 188) / 2;
-    let dock_y = h - 82;
-    c.rounded(dock_x, dock_y + 5, 188, 52, 22, 0x0b0e18);
-    c.rounded(dock_x, dock_y, 188, 52, 22, 0x47516a);
-    c.rounded(dock_x + 1, dock_y + 1, 186, 50, 21, 0x252e40);
-    c.rounded(dock_x + 14, dock_y + 9, 160, 34, 14, 0x34425b);
-    c.text(dock_x + 35, dock_y + 22, "archivos", 1, 0xe1e7f6);
-    c.text(dock_x + 104, dock_y + 22, "consola", 1, 0xe1e7f6);
+    c.line(x + 18, y + 156, 384, 0x25ffffff);
+    c.text(x + 24, y + 172, panel, 1, WHITE);
 }

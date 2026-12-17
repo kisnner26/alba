@@ -147,8 +147,20 @@ def check(kernel, disk, mode="normal"):
                 raise SystemExit("la pantalla de fallo no mostró texto")
             return
         dot = (15 * width + 22) * 3
-        if pixels[:3] != bytes.fromhex("171c28") or pixels[dot:dot + 3] != bytes.fromhex("5d95ff"):
+        if pixels[:3] != bytes.fromhex("271522") or pixels[dot:dot + 3] != bytes.fromhex("ff995e"):
             raise SystemExit("la captura no refleja la barra y su actualización parcial")
+
+        def rgb(x, y):
+            offset = (y * width + x) * 3
+            return pixels[offset:offset + 3]
+
+        if (width, height) == (1024, 768):
+            if min(rgb(790, 236)) < 180 or max(rgb(100, 720)) > 100:
+                raise SystemExit("faltan el sol o las dunas del fondo")
+            if rgb(320, 384) == rgb(690, 384) or rgb(320, 384)[0] >= rgb(280, 384)[0]:
+                raise SystemExit("el panel debe oscurecer el paisaje sin ocultarlo")
+            if rgb(446, 711) != bytes.fromhex("fff4ea"):
+                raise SystemExit("falta la carpeta del dock")
 
 
 
