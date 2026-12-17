@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""enlace privado a qemu: arp y dns sin depender de la red del anfitrión."""
+"""enlace privado a qemu: arp, dns y tcp sin depender de la red del anfitrión."""
 import socket
 import struct
 import subprocess
@@ -15,6 +15,59 @@ def checksum(data):
     while total > 65535:
         total = (total & 65535) + (total >> 16)
     return total ^ 65535
+
+
+
+def tcp_exchange(receive, send, mac, router, local):
+    remote = socket.inet_aton('192.0.2.1')
+
+    def get():
+        frame = receive()
+        assert frame[:14] == router + mac + b'\x08\x00'
+        assert frame[26:34] == local + remote and checksum(frame[14:34]) == 0
+        segment = frame[34:]
+        assert segment[2:4] == b'\x00P'
+        assert checksum(local + remote + struct.pack('!HH', 6, len(segment)) + segment) == 0
+        return segment
+
+    syn = get()
+    assert syn[13] == 2
+    # omitir la primera respuesta obliga a retransmitir con la misma secuencia.
+    assert get() == syn
+    client = (int.from_bytes(syn[4:8], 'big') + 1) % 2**32
+    server = 0xfffffff0
+
+    def reply(seq, flags, data=b''):
+        n = 20 + len(data)
+        ip = struct.pack('!BBHHHBBH', 69, 0, n + 20, 0, 0, 64, 6, 0) + remote + local
+        ip = ip[:10] + struct.pack('!H', checksum(ip)) + ip[12:]
+        seg = b'\x00P' + syn[:2] + struct.pack('!IIBBHHH', seq % 2**32, client, 80, flags, 4096, 0, 0) + data
+        crc = checksum(remote + local + struct.pack('!HH', 6, n) + seg)
+        send(mac + router + b'\x08\x00' + ip + seg[:16] + struct.pack('!H', crc) + seg[18:])
+
+    reply(server, 18)
+    server += 1
+    req = get()
+    assert req[20:].startswith(b'GET /prueba HTTP/1.0\r\nHost: 192.0.2.1\r\n')
+    client = (client + len(req) - 20) % 2**32
+
+    def expect_ack():
+        ack = get()
+        assert ack[13] == 16 and int.from_bytes(ack[8:12], 'big') == server % 2**32
+
+    reply(server + 3, 24, b'fuera')
+    expect_ack()
+    first = b'HTTP/1.0 200 OK\r\n\r\nparte-'
+    reply(server, 24, first)
+    server += len(first)
+    expect_ack()
+    reply(server - len(first), 24, first)
+    expect_ack()
+    reply(server, 25, b'final\x1b\n')
+    fin = get()
+    assert fin[13] == 17 and int.from_bytes(fin[8:12], 'big') == (server + 8) % 2**32
+    client = (client + 1) % 2**32
+    reply(server + 8, 16)
 
 
 def exchange(link, mode):
@@ -43,6 +96,8 @@ def exchange(link, mode):
     mac = arp[6:12]
     assert arp[12:22] == bytes.fromhex('08060001080006040001')
     send(mac + router + arp[12:21] + b'\x02' + router + arp[38:42] + mac + local)
+    if mode == 'tcp':
+        return tcp_exchange(receive, send, mac, router, local)
     frame = receive()
     assert frame[:14] == router + mac + b'\x08\x00'
     assert frame[26:34] == local + dns and checksum(frame[14:34]) == 0
@@ -85,9 +140,21 @@ def test(kernel, disk, mode):
                 if b'alba shell.' in line:
                     break
             start = time.monotonic_ns()
-            proc.stdin.write(b'dns alba.test\n')
+            proc.stdin.write(b'web 192.0.2.1 /prueba\necho acabado\n' if mode == 'tcp' else b'dns alba.test\n')
             proc.stdin.flush()
             exchange(host, mode)
+            if mode == 'tcp':
+                result = b''
+                for line in proc.stdout:
+                    result += line
+                    if line.strip().endswith(b'acabado') and b'echo' not in line:
+                        break
+                assert result.count(b'parte-final?') == 1 and b'fuera' not in result and b'web:' not in result, result
+                proc.stdin.write(b'\x01x')
+                proc.stdin.flush()
+                assert proc.wait(timeout=3) == 0
+                print('ok: tcp con retransmisión, desorden, duplicado y cierre')
+                return
             expected = b'dns: tiempo agotado' if mode == 'lost' else b'alba.test 192.0.2.1'
             for line in proc.stdout:
                 if expected in line:
@@ -117,6 +184,6 @@ def test(kernel, disk, mode):
 
 
 if __name__ == '__main__':
-    for mode in ('normal', 'delayed', 'lost'):
+    for mode in ('normal', 'delayed', 'lost', 'tcp'):
         test(*sys.argv[1:], mode)
     print('ok: dns sobre ipv4 y udp en enlace privado')

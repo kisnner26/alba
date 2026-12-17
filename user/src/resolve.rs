@@ -1,0 +1,32 @@
+#[path = "dns.rs"]
+mod dns;
+
+pub fn gateway() -> Result<(), &'static str> {
+    let arp = alba::syscall(29, 0, 0, 0, 0);
+    if arp == u64::MAX {
+        return Err("sin adaptador");
+    }
+    alba::syscall(31, arp, 0, 0, 0);
+    if alba::syscall(29, arp, 0, 0, 0) != 1 {
+        return Err("sin puerta de enlace");
+    }
+    Ok(())
+}
+
+pub fn resolve(name: &str) -> Result<[u8; 4], &'static str> {
+    let mut packet = [0; 512];
+    let size = dns::query(name, alba::clock_us() as u16, &mut packet).ok_or("dominio invalido")?;
+    gateway()?;
+    let token = alba::syscall(30, packet.as_mut_ptr() as u64, size as u64, 0, 0);
+    if token == u64::MAX {
+        return Err("no se pudo consultar");
+    }
+    let mut reply = [0; 512];
+    alba::syscall(31, token, 0, 0, 0);
+    let n = alba::syscall(30, reply.as_mut_ptr() as u64, 512, token, 0) as usize;
+    if n != 0 {
+        let bytes = reply.get(..n).ok_or("consulta interrumpida")?;
+        return dns::answer(&packet[..size], bytes).ok_or("sin respuesta ipv4 valida");
+    }
+    Err("tiempo agotado")
+}

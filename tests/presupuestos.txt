@@ -32,5 +32,6 @@ programa.stress.bytes                          9660
 programa.touch.bytes                           6754
 programa.uno.bytes                             5242
 programa.uptime.bytes                          5435
+programa.web.bytes                            12945
 ram_reposo_bytes                            2072986
 timer_reposo_irqs_por_segundo                     0

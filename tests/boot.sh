@@ -15,7 +15,7 @@
 #   13. diagnóstico fatal visible por serie y en el framebuffer
 #   14. corte de energía: matar qemu a mitad de escrituras y volver a montar el mismo disco
 #   15. tuberías: contrapresión, lector que cierra antes de tiempo y segundo comando inexistente
-#   16. resolución dns sobre una red virtual privada con errores de transporte
+#   16. dns y tcp sobre una red virtual privada con errores de transporte
 # uso: tests/boot.sh   (BOOT_SECS=12 por defecto para la prueba 1)
 set -euo pipefail
 cd "$(dirname "$0")/.."

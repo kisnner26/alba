@@ -23,6 +23,7 @@ struct Device {
     mac: [u8; 6],
     posted: [u16; 2],
     sequence: u64,
+    peer: u64,
     owner: u64,
     port: u16,
     txid: [u8; 2],
@@ -64,6 +65,7 @@ impl Device {
             mac,
             posted: [0; 2],
             sequence: 0,
+            peer: 0,
             owner: 0,
             port: 0,
             txid: [0; 2],
@@ -118,39 +120,92 @@ impl Device {
         Some(self.sequence)
     }
 
-    // una consulta de hasta 512 bytes al resolvedor de la red de usuario de qemu.
-    fn query(&mut self, data: &[u8]) -> Option<u64> {
+    // un flujo activo. ip y puertos se fijan al abrir y son propiedad del proceso.
+    fn send(&mut self, data: &[u8], peer: u64, token: u64) -> Option<u64> {
         let router = self.router?;
-        if !self.returned(TX) || !(12..=512).contains(&data.len()) {
+        let tcp = peer != 0;
+        let pid = crate::sched::current_id() as u64;
+        if !self.returned(TX) {
             return None;
         }
+        let (proto, dst, port, flags, header, payload) = if tcp {
+            let flags = *data.get(8)?;
+            if !(9..=449).contains(&data.len())
+                || !matches!(peer as u16, 80 | 443 | 8080)
+                || peer >> 48 != 0
+                || !matches!(flags, 2 | 16 | 17 | 24)
+                || (token == 0 && flags != 2)
+                || (flags != 24 && data.len() != 9)
+            {
+                return None;
+            }
+            (
+                6u8,
+                (peer >> 16) as u32,
+                peer as u16,
+                flags,
+                if flags == 2 { 24 } else { 20 },
+                &data[9..],
+            )
+        } else {
+            if !(12..=512).contains(&data.len()) {
+                return None;
+            }
+            self.txid = [data[0], data[1]];
+            (17, 0x0a000203, 53, 0, 8, data)
+        };
+        if token == 0 {
+            self.port = 0xc000 | (crate::timer::count() as u16 & 0x3fff);
+            self.sequence += 1;
+            self.owner = pid;
+            self.peer = peer;
+            self.answer_len = 0;
+        } else if token != self.sequence || self.owner != pid || self.peer != peer {
+            return None;
+        }
+        let len = (header + payload.len()) as u16;
         let base = self.page + HALF;
-        // tx está devuelto. la cabecera virtio permanece a cero.
+        // tx devuelto y longitud acotada a 520 bytes de transporte.
         let p = unsafe {
-            ((base + 8) as *mut u32).write((HEADER + 42 + data.len()) as u32);
+            ((base + 8) as *mut u32).write((HEADER + 34) as u32 + u32::from(len));
             core::slice::from_raw_parts_mut((base + BUFFER + HEADER) as *mut u8, 554)
         };
-        self.port = 0xc000 | (crate::timer::count() as u16 & 0x3fff);
         p[..6].copy_from_slice(&router);
         p[6..12].copy_from_slice(&self.mac);
-        p[12..34].copy_from_slice(&[
-            8, 0, 0x45, 0, 0, 0, 0, 0, 0x40, 0, 64, 17, 0, 0, 10, 0, 2, 15, 10, 0, 2, 3,
+        p[12..30].copy_from_slice(&[
+            8, 0, 0x45, 0, 0, 0, 0, 0, 0x40, 0, 64, proto, 0, 0, 10, 0, 2, 15,
         ]);
-        p[16..18].copy_from_slice(&(28 + data.len() as u16).to_be_bytes());
+        p[30..34].copy_from_slice(&dst.to_be_bytes());
+        p[16..18].copy_from_slice(&(20 + len).to_be_bytes());
         let sum = checksum(&p[14..34], 0);
         p[24..26].copy_from_slice(&sum.to_be_bytes());
         p[34..36].copy_from_slice(&self.port.to_be_bytes());
-        p[36..38].copy_from_slice(&53u16.to_be_bytes());
-        let len = 8 + data.len() as u16;
-        p[38..40].copy_from_slice(&len.to_be_bytes());
-        p[40..42].fill(0);
-        p[42..42 + data.len()].copy_from_slice(data);
-        let sum = checksum(&p[34..42 + data.len()], pseudo(len));
-        p[40..42].copy_from_slice(&if sum == 0 { u16::MAX } else { sum }.to_be_bytes());
-        self.sequence += 1;
-        self.owner = crate::sched::current_id() as u64;
-        self.answer_len = 0;
-        self.txid = [data[0], data[1]];
+        p[36..38].copy_from_slice(&port.to_be_bytes());
+        let at = if tcp {
+            p[38..46].copy_from_slice(&data[..8]);
+            p[46..58].copy_from_slice(&[
+                (header * 4) as u8,
+                flags,
+                1,
+                184,
+                0,
+                0,
+                0,
+                0,
+                2,
+                4,
+                1,
+                184,
+            ]);
+            50
+        } else {
+            p[38..40].copy_from_slice(&len.to_be_bytes());
+            p[40..42].fill(0);
+            40
+        };
+        p[34 + header..34 + len as usize].copy_from_slice(payload);
+        let sum = checksum(&p[34..34 + len as usize], pseudo(dst, proto, len));
+        p[at..at + 2].copy_from_slice(&if sum == 0 && !tcp { 65535 } else { sum }.to_be_bytes());
         self.post(TX);
         Some(self.sequence)
     }
@@ -162,32 +217,61 @@ impl Device {
             || p[12..15] != [8, 0, 0x45]
             || p[20] & !0x40 != 0
             || p[21] != 0
-            || p[23] != 17
-            || p[26..30] != [10, 0, 2, 3]
             || p[30..34] != LOCAL
-            || p[34..36] != [0, 53]
             || p[36..38] != self.port.to_be_bytes()
-            || p[42..44] != self.txid
             || checksum(&p[14..34], 0) != 0
         {
             return;
         }
-        let len = u16::from_be_bytes([p[38], p[39]]);
-        if !(20..=520).contains(&len)
-            || p[16..18] != (len + 20).to_be_bytes()
-            || p.len() < 34 + len as usize
+        let tcp = self.peer != 0;
+        let (proto, dst, port) = if tcp {
+            (6, (self.peer >> 16) as u32, self.peer as u16)
+        } else {
+            (17, 0x0a000203, 53)
+        };
+        if p[23] != proto || p[26..30] != dst.to_be_bytes() || p[34..36] != port.to_be_bytes() {
+            return;
+        }
+        let Some(len) = u16::from_be_bytes([p[16], p[17]]).checked_sub(20) else {
+            return;
+        };
+        let Some(segment) = p.get(34..34 + len as usize) else {
+            return;
+        };
+        if len < 20
+            || len > 520
+            || ((tcp || p[40..42] != [0, 0]) && checksum(segment, pseudo(dst, proto, len)) != 0)
         {
             return;
         }
-        let udp = &p[34..34 + len as usize];
-        if p[40..42] != [0, 0] && checksum(udp, pseudo(len)) != 0 {
-            return;
-        }
-        self.answer_len = len as usize - 8;
-        self.answer[..self.answer_len].copy_from_slice(&udp[8..]);
-        self.port = 0;
+        let bytes = if tcp {
+            if len > 512 {
+                return;
+            }
+            let h = usize::from(segment[12] >> 4) * 4;
+            if h < 20 || h > segment.len() {
+                return;
+            }
+            // un segmento con datos puede sustituir una confirmación sin datos.
+            if self.answer_len != 0
+                && (self.answer[13] != 16
+                    || self.answer_len != usize::from(self.answer[12] >> 4) * 4)
+            {
+                return;
+            }
+            segment
+        } else {
+            if p[38..40] != len.to_be_bytes() || p[42..44] != self.txid {
+                return;
+            }
+            self.port = 0;
+            &segment[8..]
+        };
+        self.answer_len = bytes.len();
+        self.answer[..bytes.len()].copy_from_slice(bytes);
         crate::sched::wake_network(self.sequence);
     }
+
     fn receive(&mut self) {
         if !self.returned(RX) {
             return;
@@ -257,9 +341,8 @@ pub fn gateway(token: u64) -> Option<u64> {
     result
 }
 
-// suma de la pseudocabecera ipv4 para 10.0.2.15 y 10.0.2.3, en ambos sentidos.
-fn pseudo(len: u16) -> u32 {
-    0x0a00 + 0x020f + 0x0a00 + 0x0203 + 17 + u32::from(len)
+fn pseudo(dst: u32, proto: u8, len: u16) -> u32 {
+    0x0a00 + 0x020f + (dst >> 16) + (dst & 65535) + u32::from(proto) + u32::from(len)
 }
 
 fn checksum(data: &[u8], mut sum: u32) -> u16 {
@@ -276,19 +359,22 @@ fn checksum(data: &[u8], mut sum: u32) -> u16 {
     !sum as u16
 }
 
-pub fn dns(buf: &mut [u8], token: u64) -> Option<u64> {
+pub fn transfer(buf: &mut [u8], token: u64, peer: u64) -> Option<u64> {
     let guard = irq::save();
     // el mismo bloqueo que protege las colas frente a la irq.
     let nic = unsafe { &mut *addr_of_mut!(NIC) };
     let result = nic.as_mut().and_then(|dev| {
-        if token == 0 {
-            return dev.query(buf);
+        if token == 0 || peer != 0 {
+            return dev.send(buf, peer, token);
         }
         if dev.owner != crate::sched::current_id() as u64 || token != dev.sequence {
             return None;
         }
         let n = dev.answer_len;
         buf.get_mut(..n)?.copy_from_slice(&dev.answer[..n]);
+        if dev.peer != 0 {
+            dev.answer_len = 0;
+        }
         Some(n as u64)
     });
     irq::restore(guard);
@@ -303,7 +389,7 @@ pub fn wait(token: u64) {
     let delay = unsafe { &*addr_of_mut!(NIC) }.as_ref().and_then(|dev| {
         if dev.sequence != token || token == 0 {
             None
-        } else if dev.port != 0 {
+        } else if dev.port != 0 && dev.answer_len == 0 {
             Some(30)
         } else if dev.router.is_none() {
             Some(2)
