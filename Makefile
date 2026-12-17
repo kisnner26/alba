@@ -27,7 +27,8 @@ soak: build
 	ALBA_DISK_TEST=1 ./tools/mkdisk.sh target/alba-soak.img
 	python3 tests/soak.py $(BIN) target/alba-soak.img --seconds 1800
 
-windows: build disk
+windows: build
+	ALBA_FEATURES=video ./tools/mkdisk.sh target/alba-windows.img
 	python3 tools/package-windows.py
 
 clean:

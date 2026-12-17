@@ -67,10 +67,11 @@ def boot(folder, commands, marker):
 with tempfile.TemporaryDirectory(prefix="alba paquete ") as directory:
     folder = Path(directory)
     with ZipFile("target/alba-v0.1-windows-qemu.zip") as archive:
-        expected = ["LEEME.txt", "alba-fabrica.img", "alba.bin", "iniciar-alba.cmd", "lector.py", "restaurar-disco.cmd"]
+        expected = ["LEEME.txt", "alba-fabrica.img", "alba.bin", "iniciar-alba.cmd", "lector.py",
+                    "preparar-video.cmd", "requirements-video.txt", "restaurar-disco.cmd", "video.py", "youtube.cmd"]
         if sorted(archive.namelist()) != expected or archive.testzip() is not None:
             raise SystemExit("archivos incorrectos o dañados en el zip")
-        for name in ("iniciar-alba.cmd", "restaurar-disco.cmd", "LEEME.txt"):
+        for name in ("iniciar-alba.cmd", "restaurar-disco.cmd", "LEEME.txt", "preparar-video.cmd", "youtube.cmd"):
             data = archive.read(name)
             if b"\r\n" not in data or re.search(rb"(?<!\r)\n|\r(?!\n)", data):
                 raise SystemExit(f"{name}: se esperaban saltos crlf")
@@ -79,6 +80,7 @@ with tempfile.TemporaryDirectory(prefix="alba paquete ") as directory:
 
     seed = folder / "alba-fabrica.img"
     disk = folder / "alba-disk.img"
+    subprocess.run([sys.executable, "-B", "tests/video.py", str(folder / "alba.bin"), str(seed)], check=True)
     before = hashlib.sha256(seed.read_bytes()).digest()
     shutil.copyfile(seed, disk)
     boot(folder, b"red\n", rb"red: dispositivo no disponible")
