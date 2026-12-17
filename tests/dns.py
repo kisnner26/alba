@@ -63,11 +63,18 @@ def tcp_exchange(receive, send, mac, router, local):
     expect_ack()
     reply(server - len(first), 24, first)
     expect_ack()
-    reply(server, 25, b'final\x1b\n')
+    # empieza antes del desbordamiento y aporta solo dos bytes nuevos.
+    assert server - 16 < 2**32 <= server
+    reply(server - 16, 24, first[-16:] + b'fi')
+    server += 2
+    expect_ack()
+    # el fin se consume una sola vez aunque el prefijo ya haya llegado.
+    reply(server - 3, 25, b'-final\x1b\n')
+    server += len(b'nal\x1b\n') + 1
     fin = get()
-    assert fin[13] == 17 and int.from_bytes(fin[8:12], 'big') == (server + 8) % 2**32
+    assert fin[13] == 17 and int.from_bytes(fin[8:12], 'big') == server % 2**32
     client = (client + 1) % 2**32
-    reply(server + 8, 16)
+    reply(server, 16)
 
 
 def exchange(link, mode):

@@ -120,7 +120,18 @@ pub fn request(
             tries = 0;
             continue;
         }
-        if seq != s.next || flags & SYN != 0 {
+        let h = usize::from(p[12] >> 4) * 4;
+        let data = p.get(h..).ok_or("cabecera tcp invalida")?;
+        if data.len() > LIMIT {
+            return Err("segmento largo");
+        }
+        // la resta modular también cubre una retransmisión al cruzar el cero.
+        // un salto hacia delante queda fuera del segmento recibido.
+        let skip = s.next.wrapping_sub(seq) as usize;
+        if flags & SYN != 0
+            || skip > data.len()
+            || (skip != 0 && skip == data.len() && flags & FIN == 0)
+        {
             s.send(ACK, &[])?;
             continue;
         }
@@ -137,11 +148,7 @@ pub fn request(
         }
         s.seq = end;
         phase = ACK;
-        let h = usize::from(p[12] >> 4) * 4;
-        let bytes = p.get(h..).ok_or("cabecera tcp invalida")?;
-        if bytes.len() > LIMIT {
-            return Err("segmento largo");
-        }
+        let bytes = &data[skip..];
         if !bytes.is_empty() {
             total += bytes.len();
             if total > 65536 {
