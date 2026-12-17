@@ -15,12 +15,27 @@ pub struct Volume {
 }
 
 fn crc32(buf: &[u8]) -> u32 {
+    // cuatro bits por paso. la tabla ocupa 64 bytes y se genera al compilar.
+    const TABLE: [u32; 16] = {
+        let mut table = [0; 16];
+        let mut n = 0;
+        while n < 16 {
+            let mut v = n as u32;
+            let mut i = 0;
+            while i < 4 {
+                v = (v >> 1) ^ (0xedb88320 & 0u32.wrapping_sub(v & 1));
+                i += 1;
+            }
+            table[n] = v;
+            n += 1;
+        }
+        table
+    };
     let mut crc = !0u32;
     for &byte in buf {
         crc ^= u32::from(byte);
-        for _ in 0..8 {
-            crc = (crc >> 1) ^ (0xedb88320 & 0u32.wrapping_sub(crc & 1));
-        }
+        crc = (crc >> 4) ^ TABLE[(crc & 15) as usize];
+        crc = (crc >> 4) ^ TABLE[(crc & 15) as usize];
     }
     !crc
 }
