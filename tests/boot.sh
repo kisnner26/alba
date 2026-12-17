@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# arranca alba en qemu y comprueba la salida. quince pruebas:
+# arranca alba en qemu y comprueba la salida. dieciseis pruebas:
 #   1. arranque normal: lineas esperadas y ninguna excepcion, panic, ERROR o FALLO
 #   2. feature wx-test: escribir en el texto del kernel debe dar un fallo de datos (W^X activo)
 #   3. -m 256M: el kernel debe leer el tamano real de la RAM del DTB
@@ -15,6 +15,7 @@
 #   13. diagnóstico fatal visible por serie y en el framebuffer
 #   14. corte de energía: matar qemu a mitad de escrituras y volver a montar el mismo disco
 #   15. tuberías: contrapresión, lector que cierra antes de tiempo y segundo comando inexistente
+#   16. resolución dns sobre una red virtual privada con errores de transporte
 # uso: tests/boot.sh   (BOOT_SECS=12 por defecto para la prueba 1)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -305,3 +306,9 @@ for e in "uno: leyo 16 bytes" "despues1" "sh: redireccion invalida" "despues2"; 
   grep -qE "^(alba> )*$e$" "$OUT" || { echo "falta tras las tuberias: $e"; cat "$OUT"; exit 1; }
 done
 echo "ok: tuberias verificadas (copia identica de $copiados bytes por una tuberia de 512, lector que cierra y comando inexistente)"
+
+
+# --- 16. dns sin depender del resolvedor externo ---
+rustc --edition=2021 --test user/src/dns.rs -o target/dns-unit
+target/dns-unit
+python3 tests/dns.py "$KERNEL" "$DISK"

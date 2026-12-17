@@ -11,6 +11,7 @@ programa.cat.bytes                             6712
 programa.cmp.bytes                             7006
 programa.cp.bytes                              6846
 programa.desktop.bytes                        15339
+programa.dns.bytes                             9954
 programa.echo.bytes                            6317
 programa.eco.bytes                             6191
 programa.edit.bytes                            8098

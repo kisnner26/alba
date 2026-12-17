@@ -2,4 +2,5 @@
 target = "aarch64-unknown-none-softfloat"
 
 [target.aarch64-unknown-none-softfloat]
-rustflags = ["-C", "link-arg=-Tlinker.ld"]
+# comparte secuencias de instrucciones repetidas para mantener el kernel en su presupuesto.
+rustflags = ["-C", "link-arg=-Tlinker.ld", "-C", "llvm-args=--enable-machine-outliner=always"]
